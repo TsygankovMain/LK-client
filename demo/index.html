@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Личный кабинет агента/клиента — демо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8fafc; --border:#e6e9f0;
+  --text:#1f2937; --muted:#6b7280; --faint:#9aa3b2;
+  --primary:#2563eb; --primary-d:#1d4ed8; --primary-soft:#eaf1ff;
+  --green:#16a34a; --green-soft:#e7f6ec;
+  --amber:#d97706; --amber-soft:#fdf0dd;
+  --red:#dc2626; --red-soft:#fdeaea;
+  --violet:#7c3aed; --violet-soft:#f0e9fe;
+  --blue:#2563eb; --blue-soft:#eaf1ff;
+  --gray:#64748b; --gray-soft:#eef1f5;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.1);
+  --shadow-lg:0 10px 30px rgba(16,24,40,.12);
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--primary);text-decoration:none}
+.hidden{display:none !important}
+
+/* ---------- Login ---------- */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:
+  radial-gradient(1200px 600px at 80% -10%,#dbe7ff 0,transparent 60%),
+  radial-gradient(900px 500px at -10% 110%,#e6f0ff 0,transparent 55%),var(--bg)}
+.login-card{width:380px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-lg);padding:28px}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand-badge{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--primary),#4f8bff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.brand-name{font-weight:700;font-size:15px}
+.brand-sub{color:var(--muted);font-size:12px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:var(--surface);outline:none}
+.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid transparent;font-weight:600;font-size:14px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d)}
+.btn-ghost{background:transparent;border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-block{width:100%}
+.login-meta{margin-top:14px;text-align:center;color:var(--faint);font-size:12px}
+.otp-row{display:flex;gap:8px;justify-content:space-between;margin:6px 0 4px}
+.otp-row input{width:46px;height:52px;text-align:center;font-size:20px;font-weight:600;border:1px solid var(--border);border-radius:10px;outline:none}
+.otp-row input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.hint{font-size:12px;color:var(--muted)}
+.hint b{color:var(--text)}
+
+/* ---------- App shell ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.sidebar{background:#0f1b34;color:#c7d2e6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:18px 18px 14px}
+.sb-logo .brand-name{color:#fff}
+.sb-logo .brand-sub{color:#8aa0c6}
+.sb-section{padding:8px 12px;color:#6f83a8;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 14px;margin:2px 8px;border-radius:9px;color:#c7d2e6;font-weight:500;cursor:pointer;font-size:13.5px}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff}
+.nav-item .ic{width:18px;height:18px;flex:0 0 18px;opacity:.9}
+.nav-badge{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border-radius:20px;font-size:11px;padding:1px 7px;font-weight:600}
+.nav-item.active .nav-badge{background:rgba(255,255,255,.25)}
+.sb-foot{margin-top:auto;padding:14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#8aa0c6}
+
+.main{display:flex;flex-direction:column;min-width:0}
+.topbar{height:62px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:0 22px;position:sticky;top:0;z-index:20}
+.crumbs{font-size:13px;color:var(--muted)}
+.crumbs b{color:var(--text)}
+.top-spacer{flex:1}
+.org-switch{position:relative}
+.org-btn{display:flex;align-items:center;gap:10px;border:1px solid var(--border);background:var(--surface);padding:7px 11px;border-radius:10px}
+.org-btn:hover{background:var(--surface-2)}
+.org-ava{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px}
+.org-name{font-weight:600;font-size:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-role{font-size:11px;color:var(--muted)}
+.menu{position:absolute;top:46px;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);min-width:280px;padding:6px;z-index:40}
+.menu-h{padding:8px 10px;color:var(--faint);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.menu-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer}
+.menu-item:hover{background:var(--surface-2)}
+.menu-item.sel{background:var(--primary-soft)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:var(--surface-2)}
+.dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--surface)}
+.user-chip{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:10px;cursor:pointer}
+.user-chip:hover{background:var(--surface-2)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4f8bff,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+
+.content{padding:24px 26px;overflow:auto}
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.page-title{font-size:21px;font-weight:700;margin:0}
+.page-sub{color:var(--muted);font-size:13px;margin-top:3px}
+.page-head .top-spacer{flex:1}
+
+/* cards / grid */
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:16px 18px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.card-h h3{margin:0;font-size:14px;font-weight:600}
+.card-h .top-spacer{flex:1}
+.kpi{padding:16px 18px}
+.kpi .k-label{color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .k-val{font-size:24px;font-weight:700;margin-top:6px}
+.kpi .k-sub{font-size:12px;margin-top:6px;color:var(--faint)}
+.k-trend{font-weight:600}
+.k-trend.up{color:var(--green)} .k-trend.down{color:var(--red)}
+.kpi-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;float:right}
+
+/* table */
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);position:sticky;top:0}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+.t-strong{font-weight:600}
+.t-muted{color:var(--muted);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+.right{text-align:right}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.b-green{background:var(--green-soft);color:#0f7a37}
+.b-amber{background:var(--amber-soft);color:#9a5b06}
+.b-red{background:var(--red-soft);color:#b91c1c}
+.b-violet{background:var(--violet-soft);color:#6d28d9}
+.b-blue{background:var(--blue-soft);color:#1d4ed8}
+.b-gray{background:var(--gray-soft);color:#475569}
+
+/* filter bar */
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:7px 11px;min-width:240px}
+.search input{border:none;outline:none;background:transparent;font-size:13.5px;width:100%}
+.select{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:8px 11px;font-size:13px;outline:none;color:var(--text)}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:6px 12px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.chip.active{background:var(--primary-soft);border-color:#cfe0ff;color:var(--primary-d);font-weight:600}
+
+/* misc */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.bar{height:8px;border-radius:6px;background:var(--gray-soft);overflow:hidden}
+.bar > span{display:block;height:100%;border-radius:6px}
+.timeline{position:relative;margin:4px 0 4px 6px;padding-left:20px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding:0 0 16px}
+.tl-item::before{content:"";position:absolute;left:-19px;top:3px;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--primary)}
+.tl-item.done::before{background:var(--primary)}
+.tl-date{font-size:12px;color:var(--faint)}
+.tl-title{font-weight:600;font-size:13px}
+.empty{padding:34px;text-align:center;color:var(--faint)}
+.empty .e-ic{font-size:30px;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:8px 14px;font-size:13.5px}
+.kv .k{color:var(--muted)}
+.feed-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border)}
+.feed-item:last-child{border:none}
+.feed-ic{width:32px;height:32px;border-radius:9px;flex:0 0 32px;display:flex;align-items:center;justify-content:center}
+.feed-t{font-size:13px;font-weight:500}
+.feed-s{font-size:12px;color:var(--faint);margin-top:2px}
+.progress-pill{display:inline-flex;gap:2px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.tab{padding:9px 13px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-weight:500}
+.tab.active{color:var(--primary-d);border-color:var(--primary)}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(15,27,52,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:80;overflow:auto}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);width:680px;max-width:100%;animation:pop .14s ease}
+.modal.lg{width:820px}
+@keyframes pop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--border)}
+.modal-h h3{margin:0;font-size:16px}
+.modal-h .top-spacer{flex:1}
+.modal-b{padding:18px 20px}
+.x{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--muted)}
+.x:hover{background:var(--surface-2)}
+.section-t{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600;margin:18px 0 8px}
+.calc{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.calc-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13.5px}
+.calc-row.total{border-top:1px dashed var(--border);margin-top:6px;padding-top:9px;font-weight:700;font-size:15px}
+.note{background:var(--amber-soft);border:1px solid #f3dcae;border-radius:10px;padding:10px 13px;font-size:12.5px;color:#8a5a09}
+.demo-tag{position:fixed;left:14px;bottom:12px;background:#0f1b34;color:#cdd9f0;font-size:11px;padding:6px 11px;border-radius:20px;opacity:.9;z-index:60}
+@media (max-width:980px){.kpis{grid-template-columns:1fr 1fr}.cols-2,.cols-3{grid-template-columns:1fr}.shell{grid-template-columns:1fr}.sidebar{display:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="demo-tag">Демо · моковые данные · MVP v1 по ФТ</div>
+<script>
+/* ============================================================
+   ДАННЫЕ (моки). Соответствуют сущностям ft-overview.md
+============================================================ */
+const fmtMoney=(n,c='₽')=> (n||0).toLocaleString('ru-RU')+' '+c;
+const fmtNum=(n)=> (n||0).toLocaleString('ru-RU');
+
+const ORGS={
+  agent:{id:'org-vektor',type:'agent',name:'Агентство «Вектор»',short:'В',color:'#2563eb',role:'owner',roleLabel:'Владелец кабинета'},
+  client:{id:'org-romashka',type:'client',name:'ООО «Ромашка»',short:'Р',color:'#7c3aed',role:'client_owner',roleLabel:'Владелец (клиент)'}
+};
+
+const USER={name:'Игорь Соколов',initials:'ИС',email:'i.sokolov@vektor.ru'};
+
+const CLIENTS=[
+  {id:'c1',name:'ООО «ТехноСтрой»',inn:'7701234567',type:'Компания',manager:'А. Петров',status:'active',deals:6,sum:4820000,last:'2026-05-28',support:true,contacts:[{n:'Мария Лунина',r:'Гендиректор',p:'+7 916 222-11-00'},{n:'Олег Гринь',r:'Закупки',p:'+7 916 222-11-01'}]},
+  {id:'c2',name:'ИП Каримов Р.Д.',inn:'770512345678',type:'Контакт',manager:'А. Петров',status:'active',deals:3,sum:1290000,last:'2026-05-30',support:false,contacts:[{n:'Рустам Каримов',r:'Владелец',p:'+7 917 555-33-22'}]},
+  {id:'c3',name:'АО «ГринФарм»',inn:'7733110022',type:'Компания',manager:'Е. Седова',status:'active',deals:9,sum:11200000,last:'2026-05-31',support:true,contacts:[{n:'Анна Веденеева',r:'Фин. директор',p:'+7 495 120-00-90'}]},
+  {id:'c4',name:'ООО «Мебель+»',inn:'5009881122',type:'Компания',manager:'Е. Седова',status:'on_hold',deals:2,sum:640000,last:'2026-04-12',support:false,contacts:[{n:'Виктор Зуев',r:'Директор',p:'+7 926 700-11-22'}]},
+  {id:'c5',name:'ООО «Север-Логистик»',inn:'7811220033',type:'Компания',manager:'А. Петров',status:'active',deals:5,sum:7350000,last:'2026-05-29',support:true,contacts:[{n:'Дарья Котова',r:'Операционный директор',p:'+7 921 410-77-65'}]},
+  {id:'c6',name:'ИП Власова Е.А.',inn:'500300445566',type:'Контакт',manager:'Е. Седова',status:'archive',deals:1,sum:180000,last:'2025-12-02',support:false,contacts:[{n:'Елена Власова',r:'Владелец',p:'+7 905 333-12-12'}]}
+];
+
+const DEALS=[
+  {id:'d1',title:'Поставка оборудования Q2',client:'c1',stage:'won',sum:1850000,currency:'₽',created:'2026-03-04',planClose:'2026-05-20',factClose:'2026-05-22',pay:'paid',manager:'А. Петров',commStatus:'paid'},
+  {id:'d2',title:'Внедрение CRM',client:'c1',stage:'progress',sum:980000,currency:'₽',created:'2026-04-18',planClose:'2026-06-15',factClose:null,pay:'partial',manager:'А. Петров',commStatus:'expected'},
+  {id:'d3',title:'Годовое обслуживание',client:'c3',stage:'won',sum:2400000,currency:'₽',created:'2026-02-10',planClose:'2026-03-01',factClose:'2026-03-03',pay:'paid',manager:'Е. Седова',commStatus:'confirmed'},
+  {id:'d4',title:'Партия сырья (март)',client:'c3',stage:'won',sum:3100000,currency:'₽',created:'2026-03-01',planClose:'2026-03-25',factClose:'2026-03-28',pay:'paid',manager:'Е. Седова',commStatus:'accrued'},
+  {id:'d5',title:'Логистический контракт',client:'c5',stage:'progress',sum:4200000,currency:'₽',created:'2026-05-02',planClose:'2026-07-10',factClose:null,pay:'unpaid',manager:'А. Петров',commStatus:'expected'},
+  {id:'d6',title:'Доп. поставка комплектующих',client:'c5',stage:'won',sum:1150000,currency:'₽',created:'2026-04-01',planClose:'2026-05-10',factClose:'2026-05-12',pay:'paid',manager:'А. Петров',commStatus:'accrued'},
+  {id:'d7',title:'Пилотный проект',client:'c2',stage:'lost',sum:430000,currency:'₽',created:'2026-03-20',planClose:'2026-05-01',factClose:null,pay:'unpaid',manager:'А. Петров',commStatus:'rejected'},
+  {id:'d8',title:'Мебель для офиса',client:'c4',stage:'progress',sum:640000,currency:'₽',created:'2026-04-05',planClose:'2026-06-20',factClose:null,pay:'partial',manager:'Е. Седова',commStatus:'expected'},
+  {id:'d9',title:'Расширение лицензий',client:'c3',stage:'won',sum:1700000,currency:'₽',created:'2026-05-08',planClose:'2026-05-30',factClose:'2026-05-31',pay:'partial',manager:'Е. Седова',commStatus:'adjusted'}
+];
+
+const STAGE_HISTORY={
+  d1:[['2026-03-04','Новая','done'],['2026-03-20','Переговоры','done'],['2026-04-15','Счёт выставлен','done'],['2026-05-22','Сделка выиграна','done']],
+  d3:[['2026-02-10','Новая','done'],['2026-02-18','КП отправлено','done'],['2026-02-26','Согласование','done'],['2026-03-03','Сделка выиграна','done']],
+  d9:[['2026-05-08','Новая','done'],['2026-05-19','Согласование','done'],['2026-05-31','Сделка выиграна','done']]
+};
+
+/* начисления: статусы expected/accrued/confirmed/paid/rejected/adjusted */
+const ACCRUALS=[
+  {id:'a1',deal:'d1',client:'c1',period:'2026-05',base:1850000,rate:'7%',type:'% от суммы сделки',amount:129500,status:'paid',formula:'Стандарт 7% · v3',event:'Полная оплата'},
+  {id:'a2',deal:'d3',client:'c3',period:'2026-03',base:2400000,rate:'6%',type:'% от суммы сделки',amount:144000,status:'confirmed',formula:'ГринФарм индивид. · v2',event:'Полная оплата'},
+  {id:'a3',deal:'d4',client:'c3',period:'2026-03',base:3100000,rate:'6%',type:'% от суммы сделки',amount:186000,status:'accrued',formula:'ГринФарм индивид. · v2',event:'Полная оплата'},
+  {id:'a4',deal:'d6',client:'c5',period:'2026-05',base:1150000,rate:'7%',type:'% от суммы сделки',amount:80500,status:'accrued',formula:'Стандарт 7% · v3',event:'Полная оплата'},
+  {id:'a5',deal:'d2',client:'c1',period:'2026-06',base:980000,rate:'7%',type:'% от суммы сделки',amount:68600,status:'expected',formula:'Стандарт 7% · v3',event:'Ожидается полная оплата'},
+  {id:'a6',deal:'d9',client:'c3',period:'2026-05',base:1700000,rate:'инд.',type:'Индивидуальное исключение',amount:88000,status:'adjusted',formula:'ГринФарм индивид. · v2',event:'Ручной пересчёт'},
+  {id:'a7',deal:'d7',client:'c2',period:'2026-05',base:430000,rate:'7%',type:'% от суммы сделки',amount:0,status:'rejected',formula:'Стандарт 7% · v3',event:'Сделка проиграна'},
+  {id:'a8',deal:'d8',client:'c4',period:'2026-06',base:640000,rate:'7%',type:'% от суммы сделки',amount:44800,status:'expected',formula:'Стандарт 7% · v3',event:'Ожидается полная оплата'}
+];
+
+const ADJUSTMENTS={
+  a6:[['2026-05-31','Начислено по базовой ставке 6%','102 000 ₽'],['2026-06-02','Индивидуальное условие по клиенту (ручная корректировка)','−14 000 ₽'],['2026-06-02','Итог после корректировки','88 000 ₽']]
+};
+
+const PAYOUTS=[
+  {id:'p1',number:'PO-2026-014',period:'2026-05',status:'confirmed',amount:129500,method:'Банковский перевод',date:'2026-05-31',accruals:['a1'],doc:'Реестр №14'},
+  {id:'p2',number:'PO-2026-015',period:'2026-06',status:'sent',amount:144000,method:'Банковский перевод',date:'2026-06-01',accruals:['a2'],doc:'Реестр №15'},
+  {id:'p3',number:'PO-2026-016',period:'2026-06',status:'in_registry',amount:266500,method:'Банковский перевод',date:null,accruals:['a3','a4'],doc:'—'},
+  {id:'p4',number:'PO-2026-017',period:'2026-06',status:'draft',amount:88000,method:'Банковский перевод',date:null,accruals:['a6'],doc:'—'}
+];
+
+const DOCUMENTS=[
+  {id:'doc1',name:'Агентский договор № А-114',type:'Договор',scope:'Агент',date:'2025-09-01',size:'320 КБ'},
+  {id:'doc2',name:'Доп. соглашение №1 (ставки)',type:'Допсоглашение',scope:'Агент',date:'2026-01-15',size:'180 КБ'},
+  {id:'doc3',name:'Акт за май 2026',type:'Акт',scope:'Период 2026-05',date:'2026-05-31',size:'210 КБ'},
+  {id:'doc4',name:'Реестр начислений №14',type:'Реестр',scope:'Выплата PO-2026-014',date:'2026-05-31',size:'95 КБ'},
+  {id:'doc5',name:'Счёт на вознаграждение №77',type:'Счёт',scope:'Период 2026-05',date:'2026-05-30',size:'88 КБ'}
+];
+
+const SUPPORT=[
+  {id:'s1',subject:'Расхождение в начислении по сделке d9',cat:'Вознаграждение',priority:'high',status:'in_progress',updated:'2026-06-01',org:'agent',collab:true,
+    msgs:[['Игорь Соколов','2026-05-31 14:02','Добрый день! По сделке «Расширение лицензий» начисление меньше ожидаемого.'],['Поддержка · Е. Седова','2026-06-01 10:15','Здравствуйте! Был возврат части суммы клиентом, поэтому база скорректирована. Прикладываю расчёт.']]},
+  {id:'s2',subject:'Не приходят уведомления о выплатах',cat:'Технический вопрос',priority:'normal',status:'waiting',updated:'2026-05-29',org:'agent',collab:false,
+    msgs:[['Игорь Соколов','2026-05-28 09:40','Перестали приходить email о выплатах.'],['Поддержка','2026-05-29 12:00','Проверьте, пожалуйста, папку «Спам». Уточните email для отправки.']]},
+  {id:'s3',subject:'Запрос акта сверки за Q1',cat:'Документы',priority:'normal',status:'resolved',updated:'2026-04-20',org:'agent',collab:false,
+    msgs:[['Игорь Соколов','2026-04-18 16:20','Нужен акт сверки за первый квартал.'],['Поддержка','2026-04-20 11:05','Готово, документ добавлен в раздел «Документы».']]},
+  {id:'s4',subject:'Продление договора сопровождения',cat:'Сопровождение',priority:'high',status:'new',updated:'2026-06-01',org:'client',collab:true,
+    msgs:[['Мария Лунина','2026-06-01 08:30','Хотим продлить сопровождение на следующий год, пришлите условия.']]},
+  {id:'s5',subject:'Вопрос по тарифу обслуживания',cat:'Сопровождение',priority:'normal',status:'in_progress',updated:'2026-05-27',org:'client',collab:false,
+    msgs:[['Олег Гринь','2026-05-26 13:10','Что входит в тариф «Бизнес»?'],['Поддержка','2026-05-27 09:50','Направляю состав тарифа и SLA во вложении.']]}
+];
+
+const NOTIFS=[
+  {id:'n1',type:'commission',title:'Новое начисление по сделке «Доп. поставка комплектующих»',time:'сегодня, 09:12',unread:true},
+  {id:'n2',type:'payout',title:'Выплата PO-2026-015 отправлена',time:'сегодня, 08:40',unread:true},
+  {id:'n3',type:'support',title:'Ответ поддержки по обращению «Расхождение в начислении»',time:'вчера, 10:15',unread:true},
+  {id:'n4',type:'deal',title:'Сделка «Расширение лицензий» перешла в стадию «Выиграна»',time:'31 мая, 18:02',unread:false},
+  {id:'n5',type:'doc',title:'Добавлен документ «Акт за май 2026»',time:'31 мая, 17:30',unread:false}
+];
+
+/* сопровождение (клиентский кабинет) */
+const SUPPORT_PLAN={
+  status:'active',contract:'Договор сопровождения № С-209',tariff:'Бизнес',
+  period:'01.01.2026 — 31.12.2026',manager:'Е. Седова',sla:'Реакция до 4 раб. часов',
+  paid:'Оплачено по 30.06.2026',services:['Техническая поддержка 12×5','Ежемесячное ТО систем','Консультации по развитию','Резервное копирование'],
+  events:[['2026-06-01','Создано обращение «Продление договора сопровождения»'],['2026-05-15','Проведено ежемесячное ТО'],['2026-05-01','Выставлен счёт за июнь'],['2026-04-15','Проведено ежемесячное ТО']]
+};
+
+/* статусные словари -> badge */
+const BADGE={
+  // client status
+  active:['b-green','Активен'], on_hold:['b-amber','На паузе'], archive:['b-gray','Архив'],
+  // deal stage
+  won:['b-green','Выиграна'], progress:['b-blue','В работе'], lost:['b-red','Проиграна'],
+  // payment
+  paid:['b-green','Оплачена'], partial:['b-amber','Частично'], unpaid:['b-gray','Не оплачена'],
+  // accrual
+  expected:['b-amber','Ожидается'], accrued:['b-blue','Начислено'], confirmed:['b-violet','Подтверждено'],
+  rejected:['b-red','Отклонено'], adjusted:['b-gray','Скорректировано'],
+  // payout
+  draft:['b-gray','Черновик'], in_registry:['b-blue','В реестре'], sent:['b-amber','Отправлена'],
+  // support
+  'new':['b-blue','Новое'], in_progress:['b-amber','В работе'], waiting:['b-violet','Ожидает ответа'],
+  resolved:['b-green','Решено'], closed:['b-gray','Закрыто'],
+  // priority
+  high:['b-red','Высокий'], normal:['b-gray','Обычный'],
+  // сопровождение
+  paused:['b-amber','Приостановлено'], finished:['b-gray','Завершено']
+};
+function badge(key){const b=BADGE[key]||['b-gray',key];return `<span class="badge ${b[0]}">${b[1]}</span>`;}
+
+/* иконки (inline svg) */
+const ICONS={
+  dash:'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+  building:'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 21V9h4a1 1 0 0 1 1 1v11M4 21h17M8 8h0M8 12h0M8 16h0M11 8h0M11 12h0M11 16h0',
+  users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11',
+  client:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  deal:'M3 7h18M3 7l2-3h14l2 3M3 7v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7M9 11a3 3 0 0 0 6 0',
+  money:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+  payout:'M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h3v-4h-3z',
+  doc:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM14 2v6h6M8 13h8M8 17h8M8 9h2',
+  support:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z',
+  bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
+  shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  cal:'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  check:'M20 6L9 17l-5-5',
+  search:'M21 21l-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z',
+  logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  download:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
+  chevron:'M6 9l6 6 6-6'
+};
+function ic(name,cls=''){return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[name].split('M').filter(Boolean).map(p=>`<path d="M${p}"/>`).join('')}</svg>`;}
+
+/* ============================================================
+   СОСТОЯНИЕ И РОУТЕР
+============================================================ */
+const STATE={auth:false,org:'agent',view:'dashboard',orgMenu:false};
+
+const NAV={
+  agent:[
+    {v:'dashboard',t:'Дашборд',i:'dash'},
+    {v:'profile',t:'Профиль организации',i:'building'},
+    {v:'users',t:'Команда',i:'users'},
+    {v:'clients',t:'Клиенты',i:'client'},
+    {v:'deals',t:'Сделки',i:'deal'},
+    {v:'commission',t:'Вознаграждение',i:'money'},
+    {v:'payouts',t:'Выплаты',i:'payout'},
+    {v:'documents',t:'Документы',i:'doc'},
+    {v:'support',t:'Обращения',i:'support',badge:()=>SUPPORT.filter(s=>s.org==='agent'&&['new','in_progress','waiting'].includes(s.status)).length},
+    {v:'notifications',t:'Уведомления',i:'bell',badge:()=>NOTIFS.filter(n=>n.unread).length}
+  ],
+  client:[
+    {v:'dashboard',t:'Дашборд',i:'dash'},
+    {v:'sopr',t:'Сопровождение',i:'shield'},
+    {v:'support',t:'Обращения',i:'support',badge:()=>SUPPORT.filter(s=>s.org==='client'&&['new','in_progress','waiting'].includes(s.status)).length},
+    {v:'notifications',t:'Уведомления',i:'bell'}
+  ]
+};
+
+function go(view){STATE.view=view;STATE.orgMenu=false;render();window.scrollTo(0,0);}
+function switchOrg(key){STATE.org=key;STATE.view='dashboard';STATE.orgMenu=false;render();}
+
+/* ============================================================
+   LOGIN
+============================================================ */
+let loginStep=1;
+function renderLogin(){
+  const root=document.getElementById('root');
+  if(loginStep===1){
+    root.innerHTML=`<div class="login-wrap"><div class="login-card">
+      <div class="login-logo"><div class="brand-badge">ЛК</div><div><div class="brand-name">Личный кабинет</div><div class="brand-sub">агента / клиента · на базе b24-ai-starter</div></div></div>
+      <div class="field"><label>Email или телефон</label><input class="input" id="lg-email" value="i.sokolov@vektor.ru"></div>
+      <div class="field"><label>Пароль</label><input class="input" type="password" id="lg-pass" value="••••••••"></div>
+      <button class="btn btn-primary btn-block" onclick="loginNext()">Войти</button>
+      <div style="display:flex;justify-content:space-between;margin-top:12px"><a href="javascript:void(0)" onclick="alert('Демо: восстановление доступа (ft-00)')">Забыли пароль?</a><a href="javascript:void(0)" onclick="alert('Демо: вход по приглашению (ft-00 / ft-02)')">Есть приглашение</a></div>
+      <div class="login-meta">Защищённый вход по паролю · 2FA — Phase 2</div>
+    </div></div>`;
+  }else{
+    root.innerHTML=`<div class="login-wrap"><div class="login-card">
+      <div class="login-logo"><div class="brand-badge">${ic('shield')}</div><div><div class="brand-name">Подтверждение входа</div><div class="brand-sub">Двухфакторная аутентификация</div></div></div>
+      <p class="hint">Введите код из приложения-аутентификатора. Для демо: <b>123456</b>.</p>
+      <div class="otp-row">${[0,1,2,3,4,5].map(i=>`<input maxlength="1" id="otp${i}" oninput="otpAdvance(${i})">`).join('')}</div>
+      <button class="btn btn-primary btn-block" style="margin-top:14px" onclick="loginDone()">Подтвердить</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="loginDone()">Использовать резервный код</button>
+      <div class="login-meta">Запомнить это устройство на 30 дней</div>
+    </div></div>`;
+    setTimeout(()=>document.getElementById('otp0')&&document.getElementById('otp0').focus(),50);
+  }
+}
+function loginNext(){loginDone();}
+function otpAdvance(i){const cur=document.getElementById('otp'+i);if(cur.value&&i<5)document.getElementById('otp'+(i+1)).focus();}
+function loginDone(){STATE.auth=true;render();}
+
+/* ============================================================
+   SHELL
+============================================================ */
+function render(){
+  if(!STATE.auth){renderLogin();return;}
+  const org=ORGS[STATE.org];
+  const nav=NAV[org.type];
+  const root=document.getElementById('root');
+  root.innerHTML=`<div class="shell">
+    <aside class="sidebar">
+      <div class="sb-logo"><div class="brand-badge">ЛК</div><div><div class="brand-name">Личный кабинет</div><div class="brand-sub">${org.type==='agent'?'Агентский кабинет':'Клиентский кабинет'}</div></div></div>
+      <div class="sb-section">Меню</div>
+      ${nav.map(n=>{const b=n.badge?n.badge():0;return `<div class="nav-item ${STATE.view===n.v?'active':''}" onclick="go('${n.v}')">${ic(n.i)}<span>${n.t}</span>${b?`<span class="nav-badge">${b}</span>`:''}</div>`}).join('')}
+      <div class="sb-foot">Демо-прототип. Данные вымышленные.<br>Версия концепта: MVP, контур B.</div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="crumbs"><b>${org.name}</b> · ${navTitle(org.type,STATE.view)}</div>
+        <div class="top-spacer"></div>
+        <div class="org-switch">
+          <button class="org-btn" onclick="toggleOrgMenu(event)">
+            <div class="org-ava" style="background:${org.color}">${org.short}</div>
+            <div style="text-align:left"><div class="org-name">${org.name}</div><div class="org-role">${org.roleLabel}</div></div>
+            ${ic('chevron')}
+          </button>
+          ${STATE.orgMenu?orgMenuHTML():''}
+        </div>
+        <button class="icon-btn" onclick="go('notifications')" title="Уведомления">${ic('bell')}${NOTIFS.some(n=>n.unread)?'<span class="dot"></span>':''}</button>
+        <div class="user-chip" onclick="alert('Демо: профиль и настройки пользователя (ft-00)')"><div class="avatar">${USER.initials}</div></div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>`;
+  document.getElementById('content').innerHTML=renderView(org,STATE.view);
+}
+function navTitle(type,view){const n=NAV[type].find(x=>x.v===view);return n?n.t:'';}
+function toggleOrgMenu(e){e.stopPropagation();STATE.orgMenu=!STATE.orgMenu;render();}
+function orgMenuHTML(){
+  return `<div class="menu" onclick="event.stopPropagation()">
+    <div class="menu-h">Переключить организацию</div>
+    ${Object.values(ORGS).map(o=>`<div class="menu-item ${STATE.org===o.type?'sel':''}" onclick="switchOrg('${o.type}')">
+      <div class="org-ava" style="background:${o.color}">${o.short}</div>
+      <div><div style="font-weight:600">${o.name}</div><div class="org-role">${o.type==='agent'?'Агентская организация':'Клиент на сопровождении'} · ${o.roleLabel}</div></div>
+      ${STATE.org===o.type?ic('check'):''}
+    </div>`).join('')}
+    <div style="border-top:1px solid var(--border);margin:6px 0"></div>
+    <div class="menu-item" onclick="logout()">${ic('logout')}<span>Выйти</span></div>
+  </div>`;
+}
+function logout(){STATE.auth=false;loginStep=1;STATE.org='agent';STATE.view='dashboard';render();}
+document.addEventListener('click',()=>{if(STATE.orgMenu){STATE.orgMenu=false;render();}});
+
+/* ============================================================
+   VIEW DISPATCH
+============================================================ */
+function renderView(org,view){
+  if(org.type==='agent'){
+    switch(view){
+      case 'dashboard':return agentDashboard();
+      case 'profile':return agentProfile();
+      case 'users':return agentUsers();
+      case 'clients':return clientsList();
+      case 'deals':return dealsList();
+      case 'commission':return commissionList();
+      case 'payouts':return payoutsList();
+      case 'documents':return documentsList('agent');
+      case 'support':return supportList('agent');
+      case 'notifications':return notificationsView();
+    }
+  }else{
+    switch(view){
+      case 'dashboard':return clientDashboard();
+      case 'sopr':return soprView();
+      case 'support':return supportList('client');
+      case 'documents':return documentsList('client');
+      case 'notifications':return notificationsView();
+    }
+  }
+  return '<div class="empty">Раздел в разработке</div>';
+}
+function pageHead(title,sub,actions=''){return `<div class="page-head"><div><h1 class="page-title">${title}</h1>${sub?`<div class="page-sub">${sub}</div>`:''}</div><div class="top-spacer"></div>${actions}</div>`;}
+
+/* ============================================================
+   АГЕНТ: ДАШБОРД
+============================================================ */
+function agentDashboard(){
+  const totalClients=CLIENTS.filter(c=>c.status!=='archive').length;
+  const activeDeals=DEALS.filter(d=>d.stage==='progress').length;
+  const dealsSum=DEALS.filter(d=>d.stage!=='lost').reduce((s,d)=>s+d.sum,0);
+  const expected=ACCRUALS.filter(a=>a.status==='expected').reduce((s,a)=>s+a.amount,0);
+  const accrued=ACCRUALS.filter(a=>['accrued','confirmed'].includes(a.status)).reduce((s,a)=>s+a.amount,0);
+  const paidSum=ACCRUALS.filter(a=>a.status==='paid').reduce((s,a)=>s+a.amount,0);
+  const openTickets=SUPPORT.filter(s=>s.org==='agent'&&['new','in_progress','waiting'].includes(s.status)).length;
+
+  const kpi=(label,val,sub,icon,color)=>`<div class="card kpi"><div class="kpi-ic" style="background:${color}1a;color:${color}">${ic(icon)}</div><div class="k-label">${label}</div><div class="k-val">${val}</div><div class="k-sub">${sub}</div></div>`;
+
+  const funnel=[['Ожидается',expected,'var(--amber)'],['Начислено',accrued,'var(--blue)'],['Выплачено',paidSum,'var(--green)']];
+  const fmax=Math.max(...funnel.map(f=>f[1]));
+
+  return pageHead('Дашборд','Сводка по агентской организации «Вектор» · период: май–июнь 2026')+
+  `<div class="grid kpis">
+    ${kpi('Клиентов',totalClients,'из них на сопровождении: '+CLIENTS.filter(c=>c.support).length,'client','#2563eb')}
+    ${kpi('Активных сделок',activeDeals,'на сумму '+fmtMoney(DEALS.filter(d=>d.stage==='progress').reduce((s,d)=>s+d.sum,0)),'deal','#7c3aed')}
+    ${kpi('Начислено к выплате',fmtMoney(accrued),'<span class="k-trend up">+12%</span> к прошлому месяцу','money','#16a34a')}
+    ${kpi('Открытых обращений',openTickets,'требуют внимания','support','#d97706')}
+  </div>
+  <div class="grid cols-2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>Воронка вознаграждения</h3><div class="top-spacer"></div><a href="javascript:void(0)" onclick="go('commission')">Все начисления →</a></div>
+      <div class="card-pad">
+        ${funnel.map(f=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="t-muted">${f[0]}</span><span class="t-strong num">${fmtMoney(f[1])}</span></div><div class="bar"><span style="width:${Math.round(f[1]/fmax*100)}%;background:${f[2]}"></span></div></div>`).join('')}
+        <div class="legend" style="margin-top:6px">Расчёт по снапшотам формул · база: сумма / оплата / маржа</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Последние события</h3><div class="top-spacer"></div><a href="javascript:void(0)" onclick="go('notifications')">Все →</a></div>
+      <div class="card-pad" style="padding-top:6px">
+        ${NOTIFS.slice(0,5).map(n=>feedItem(n)).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-h"><h3>Сделки в работе</h3><div class="top-spacer"></div><a href="javascript:void(0)" onclick="go('deals')">Все сделки →</a></div>
+    <table><thead><tr><th>Сделка</th><th>Клиент</th><th>Стадия</th><th>Оплата</th><th class="right">Сумма</th><th>Вознаграждение</th></tr></thead><tbody>
+      ${DEALS.filter(d=>d.stage==='progress').map(d=>`<tr onclick="openDeal('${d.id}')"><td class="t-strong">${d.title}</td><td>${clientName(d.client)}</td><td>${badge(d.stage)}</td><td>${badge(d.pay)}</td><td class="right num">${fmtMoney(d.sum)}</td><td>${badge(d.commStatus)}</td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+function feedItem(n){
+  const map={commission:['money','#16a34a'],payout:['payout','#2563eb'],support:['support','#d97706'],deal:['deal','#7c3aed'],doc:['doc','#64748b']};
+  const m=map[n.type]||['bell','#64748b'];
+  return `<div class="feed-item"><div class="feed-ic" style="background:${m[1]}1a;color:${m[1]}">${ic(m[0])}</div><div><div class="feed-t">${n.title}</div><div class="feed-s">${n.time}</div></div></div>`;
+}
+function clientName(id){const c=CLIENTS.find(x=>x.id===id);return c?c.name:id;}
+
+/* ============================================================
+   АГЕНТ: ПРОФИЛЬ ОРГАНИЗАЦИИ
+============================================================ */
+function agentProfile(){
+  return pageHead('Профиль агентской организации','Просмотр условий. Изменения — на стороне компании (контур A).')+
+  `<div class="grid cols-2">
+    <div class="card card-pad">
+      <div class="section-t">Реквизиты</div>
+      <div class="kv">
+        <div class="k">Наименование</div><div class="t-strong">Агентство «Вектор» (ООО)</div>
+        <div class="k">ИНН / КПП</div><div>7706112233 / 770601001</div>
+        <div class="k">Тип агента</div><div>Компания</div>
+        <div class="k">Статус</div><div>${badge('active')}</div>
+        <div class="k">Канал привлечения</div><div>Партнёрская программа</div>
+        <div class="k">Менеджер компании</div><div>Е. Седова</div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="section-t">Договор</div>
+      <div class="kv">
+        <div class="k">Договор</div><div class="t-strong">№ А-114 от 01.09.2025</div>
+        <div class="k">Срок действия</div><div>бессрочно</div>
+        <div class="k">Способ выплат</div><div>Банковский перевод</div>
+        <div class="k">Документы</div><div><a href="javascript:void(0)" onclick="go('documents')">2 документа →</a></div>
+      </div>
+      <div class="section-t" style="margin-top:18px">Применяемые формулы</div>
+      <div class="kv">
+        <div class="k">Стандарт</div><div>7% от суммы сделки · v3</div>
+        <div class="k">Индивидуальные</div><div>ГринФарм: ступенчатая шкала · v2</div>
+      </div>
+      <div class="note" style="margin-top:14px">Формулы и ставки задаются компанией. Изменения вступают в силу через процедуру пересчёта и не меняют ранее зафиксированные начисления (снапшоты).</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   АГЕНТ: КОМАНДА
+============================================================ */
+const TEAM=[
+  {n:'Игорь Соколов',e:'i.sokolov@vektor.ru',role:'owner',twofa:true,last:'сегодня, 09:01',status:'active'},
+  {n:'Анна Петрова',e:'a.petrova@vektor.ru',role:'manager',twofa:true,last:'вчера, 18:22',status:'active'},
+  {n:'Дмитрий Лис',e:'d.lis@vektor.ru',role:'accountant',twofa:false,last:'29 мая, 11:40',status:'active'},
+  {n:'Ольга Рунова',e:'o.runova@vektor.ru',role:'viewer',twofa:false,last:'—',status:'invited'}
+];
+const ROLE_LABEL={owner:'Владелец',manager:'Менеджер',accountant:'Бухгалтер',viewer:'Наблюдатель'};
+function agentUsers(){
+  return pageHead('Команда кабинета','Пользователи агентской организации, роли и доступ',`<button class="btn btn-primary" onclick="alert('Демо: форма приглашения пользователя по email (ft-02)')">+ Пригласить</button>`)+
+  `<div class="card"><table><thead><tr><th>Пользователь</th><th>Роль</th><th>2FA</th><th>Последний вход</th><th>Статус</th><th></th></tr></thead><tbody>
+    ${TEAM.map(u=>`<tr onclick="alert('Демо: карточка пользователя, смена роли, блокировка, сброс 2FA (ft-02)')">
+      <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar" style="width:30px;height:30px;font-size:12px">${u.n.split(' ').map(x=>x[0]).join('')}</div><div><div class="t-strong">${u.n}</div><div class="t-muted">${u.e}</div></div></div></td>
+      <td>${ROLE_LABEL[u.role]}</td>
+      <td>${u.twofa?badge('active').replace('Активен','Вкл'):'<span class="badge b-gray">Выкл</span>'}</td>
+      <td class="t-muted">${u.last}</td>
+      <td>${u.status==='invited'?'<span class="badge b-amber">Приглашён</span>':badge('active')}</td>
+      <td class="right">${ic('chevron')}</td>
+    </tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend" style="margin-top:12px">Роли: Владелец — полный доступ и управление командой · Менеджер — операции · Бухгалтер — финансы и документы · Наблюдатель — только просмотр</div>`;
+}
+
+/* ============================================================
+   АГЕНТ: КЛИЕНТЫ
+============================================================ */
+let clientFilter={q:'',status:'',support:''};
+function clientsList(){
+  const f=clientFilter;
+  let rows=CLIENTS.filter(c=>(!f.q||c.name.toLowerCase().includes(f.q.toLowerCase()))&&(!f.status||c.status===f.status)&&(!f.support||(f.support==='yes')===c.support));
+  return pageHead('Клиенты агента','Клиентская база, закреплённая за организацией')+
+  `<div class="filters">
+    <div class="search">${ic('search')}<input placeholder="Поиск по названию…" value="${f.q}" oninput="clientFilter.q=this.value;rerender('clients')"></div>
+    <select class="select" onchange="clientFilter.status=this.value;rerender('clients')">
+      <option value="">Все статусы</option><option value="active" ${f.status==='active'?'selected':''}>Активные</option><option value="on_hold" ${f.status==='on_hold'?'selected':''}>На паузе</option><option value="archive" ${f.status==='archive'?'selected':''}>Архив</option>
+    </select>
+    <div class="chip ${f.support==='yes'?'active':''}" onclick="clientFilter.support=clientFilter.support==='yes'?'':'yes';rerender('clients')">${ic('shield')} На сопровождении</div>
+  </div>
+  <div class="card"><table><thead><tr><th>Клиент</th><th>Тип</th><th>Менеджер</th><th class="right">Сделок</th><th class="right">Сумма сделок</th><th>Активность</th><th>Статус</th></tr></thead><tbody>
+    ${rows.length?rows.map(c=>`<tr onclick="openClient('${c.id}')">
+      <td><div class="t-strong">${c.name} ${c.support?'<span class="badge b-violet" style="margin-left:6px">сопровождение</span>':''}</div><div class="t-muted">ИНН ${c.inn}</div></td>
+      <td>${c.type}</td><td>${c.manager}</td><td class="right num">${c.deals}</td><td class="right num">${fmtMoney(c.sum)}</td>
+      <td class="t-muted">${c.last}</td><td>${badge(c.status)}</td>
+    </tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="e-ic">🔍</div>Ничего не найдено по заданным фильтрам</div></td></tr>`}
+  </tbody></table></div>`;
+}
+function openClient(id){
+  const c=CLIENTS.find(x=>x.id===id);
+  const deals=DEALS.filter(d=>d.client===id);
+  modal(`${c.name}`,`
+    <div style="display:flex;gap:10px;margin-bottom:6px">${badge(c.status)}${c.support?badge('active').replace('b-green','b-violet').replace('Активен','На сопровождении'):''}</div>
+    <div class="grid cols-2" style="margin-top:8px">
+      <div><div class="section-t">Основное</div><div class="kv">
+        <div class="k">Тип</div><div>${c.type}</div><div class="k">ИНН</div><div>${c.inn}</div>
+        <div class="k">Менеджер</div><div>${c.manager}</div><div class="k">Последняя активность</div><div>${c.last}</div>
+        <div class="k">Сделок / сумма</div><div>${c.deals} · ${fmtMoney(c.sum)}</div>
+      </div></div>
+      <div><div class="section-t">Контактные лица</div>
+        ${c.contacts.map(ct=>`<div class="feed-item"><div class="feed-ic" style="background:#eaf1ff;color:#2563eb">${ic('client')}</div><div><div class="feed-t">${ct.n}</div><div class="feed-s">${ct.r} · ${ct.p}</div></div></div>`).join('')}
+      </div>
+    </div>
+    <div class="section-t">Сделки клиента</div>
+    <div class="card"><table><thead><tr><th>Сделка</th><th>Стадия</th><th class="right">Сумма</th><th>Вознагр.</th></tr></thead><tbody>
+      ${deals.map(d=>`<tr onclick="closeModal();openDeal('${d.id}')"><td class="t-strong">${d.title}</td><td>${badge(d.stage)}</td><td class="right num">${fmtMoney(d.sum)}</td><td>${badge(d.commStatus)}</td></tr>`).join('')}
+    </tbody></table></div>
+  `);
+}
+
+/* ============================================================
+   АГЕНТ: СДЕЛКИ
+============================================================ */
+let dealFilter={q:'',stage:'',pay:''};
+function dealsList(){
+  const f=dealFilter;
+  let rows=DEALS.filter(d=>(!f.q||d.title.toLowerCase().includes(f.q.toLowerCase()))&&(!f.stage||d.stage===f.stage)&&(!f.pay||d.pay===f.pay));
+  return pageHead('Сделки','Реестр сделок по клиентам организации · поля по белому списку')+
+  `<div class="filters">
+    <div class="search">${ic('search')}<input placeholder="Поиск по сделке…" value="${f.q}" oninput="dealFilter.q=this.value;rerender('deals')"></div>
+    <select class="select" onchange="dealFilter.stage=this.value;rerender('deals')"><option value="">Все стадии</option><option value="progress">В работе</option><option value="won">Выиграна</option><option value="lost">Проиграна</option></select>
+    <select class="select" onchange="dealFilter.pay=this.value;rerender('deals')"><option value="">Любая оплата</option><option value="paid">Оплачена</option><option value="partial">Частично</option><option value="unpaid">Не оплачена</option></select>
+  </div>
+  <div class="card"><table><thead><tr><th>Сделка</th><th>Клиент</th><th>Стадия</th><th>Оплата</th><th class="right">Сумма</th><th>Закрытие</th><th>Вознагр.</th></tr></thead><tbody>
+    ${rows.map(d=>`<tr onclick="openDeal('${d.id}')"><td class="t-strong">${d.title}</td><td>${clientName(d.client)}</td><td>${badge(d.stage)}</td><td>${badge(d.pay)}</td><td class="right num">${fmtMoney(d.sum)}</td><td class="t-muted">${d.factClose||d.planClose}</td><td>${badge(d.commStatus)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function openDeal(id){
+  const d=DEALS.find(x=>x.id===id);
+  const acc=ACCRUALS.find(a=>a.deal===id);
+  const hist=STAGE_HISTORY[id]||[[d.created,'Новая','done'],[d.planClose,'В работе',d.stage==='progress'?'':'done']];
+  modal(d.title,`
+    <div style="display:flex;gap:10px;margin-bottom:8px">${badge(d.stage)}${badge(d.pay)}${badge(d.commStatus)}</div>
+    <div class="grid cols-2">
+      <div><div class="section-t">Параметры сделки</div><div class="kv">
+        <div class="k">Клиент</div><div class="t-strong">${clientName(d.client)}</div>
+        <div class="k">Сумма</div><div class="num">${fmtMoney(d.sum)}</div>
+        <div class="k">Ответственный</div><div>${d.manager}</div>
+        <div class="k">Создана</div><div>${d.created}</div>
+        <div class="k">План закрытия</div><div>${d.planClose}</div>
+        <div class="k">Факт закрытия</div><div>${d.factClose||'—'}</div>
+        <div class="k">Основание начисления</div><div>${acc?acc.event:'—'}</div>
+      </div></div>
+      <div><div class="section-t">История стадий</div>
+        <div class="timeline">${hist.map(h=>`<div class="tl-item ${h[2]}"><div class="tl-date">${h[0]}</div><div class="tl-title">${h[1]}</div></div>`).join('')}</div>
+      </div>
+    </div>
+    ${acc?`<div class="section-t">Агентское вознаграждение</div><div class="calc">
+      <div class="calc-row"><span>Формула</span><span class="t-strong">${acc.formula}</span></div>
+      <div class="calc-row"><span>Тип расчёта</span><span>${acc.type}</span></div>
+      <div class="calc-row"><span>База расчёта</span><span class="num">${fmtMoney(acc.base)}</span></div>
+      <div class="calc-row"><span>Ставка</span><span>${acc.rate}</span></div>
+      <div class="calc-row total"><span>К начислению</span><span>${fmtMoney(acc.amount)} ${badge(acc.status)}</span></div>
+    </div><div style="margin-top:10px"><a href="javascript:void(0)" onclick="closeModal();openAccrual('${acc.id}')">Открыть начисление →</a></div>`:''}
+  `,'lg');
+}
+
+/* ============================================================
+   АГЕНТ: ВОЗНАГРАЖДЕНИЕ
+============================================================ */
+let accFilter={status:'',period:''};
+function commissionList(){
+  const f=accFilter;
+  let rows=ACCRUALS.filter(a=>(!f.status||a.status===f.status)&&(!f.period||a.period===f.period));
+  const sum=(st)=>ACCRUALS.filter(a=>st.includes(a.status)).reduce((s,a)=>s+a.amount,0);
+  const stat=[['expected','Ожидается'],['accrued','Начислено'],['confirmed','Подтверждено'],['paid','Выплачено'],['rejected','Отклонено'],['adjusted','Скорректировано']];
+  return pageHead('Вознаграждение','Реестр начислений · расчёт по снапшотам формул')+
+  `<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    <div class="card kpi"><div class="k-label">Ожидается</div><div class="k-val">${fmtMoney(sum(['expected']))}</div><div class="k-sub">по незавершённым оплатам</div></div>
+    <div class="card kpi"><div class="k-label">Начислено и подтверждено</div><div class="k-val">${fmtMoney(sum(['accrued','confirmed']))}</div><div class="k-sub">готово к выплате</div></div>
+    <div class="card kpi"><div class="k-label">Выплачено за период</div><div class="k-val">${fmtMoney(sum(['paid']))}</div><div class="k-sub">подтверждённые выплаты</div></div>
+  </div>
+  <div class="filters">
+    ${stat.map(s=>`<div class="chip ${f.status===s[0]?'active':''}" onclick="accFilter.status=accFilter.status==='${s[0]}'?'':'${s[0]}';rerender('commission')">${BADGE[s[0]][1]}</div>`).join('')}
+    <select class="select" onchange="accFilter.period=this.value;rerender('commission')"><option value="">Все периоды</option><option value="2026-03">Март 2026</option><option value="2026-05">Май 2026</option><option value="2026-06">Июнь 2026</option></select>
+  </div>
+  <div class="card"><table><thead><tr><th>Период</th><th>Сделка</th><th>Клиент</th><th>Тип / формула</th><th class="right">База</th><th class="right">Сумма</th><th>Статус</th></tr></thead><tbody>
+    ${rows.map(a=>`<tr onclick="openAccrual('${a.id}')"><td>${a.period}</td><td class="t-strong">${dealTitle(a.deal)}</td><td>${clientName(a.client)}</td><td>${a.type}<div class="t-muted">${a.formula}</div></td><td class="right num">${fmtMoney(a.base)}</td><td class="right num t-strong">${fmtMoney(a.amount)}</td><td>${badge(a.status)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function dealTitle(id){const d=DEALS.find(x=>x.id===id);return d?d.title:id;}
+function openAccrual(id){
+  const a=ACCRUALS.find(x=>x.id===id);
+  const adj=ADJUSTMENTS[id];
+  modal('Начисление по сделке «'+dealTitle(a.deal)+'»',`
+    <div style="margin-bottom:8px">${badge(a.status)}</div>
+    <div class="calc">
+      <div class="calc-row"><span>Клиент</span><span class="t-strong">${clientName(a.client)}</span></div>
+      <div class="calc-row"><span>Период</span><span>${a.period}</span></div>
+      <div class="calc-row"><span>Событие расчёта</span><span>${a.event}</span></div>
+      <div class="calc-row"><span>Формула (снапшот)</span><span class="t-strong">${a.formula}</span></div>
+      <div class="calc-row"><span>Тип расчёта</span><span>${a.type}</span></div>
+      <div class="calc-row"><span>База расчёта</span><span class="num">${fmtMoney(a.base)}</span></div>
+      <div class="calc-row"><span>Ставка</span><span>${a.rate}</span></div>
+      <div class="calc-row total"><span>Сумма начисления</span><span>${fmtMoney(a.amount)}</span></div>
+    </div>
+    ${adj?`<div class="section-t">История корректировок</div><div class="timeline">${adj.map((h,i)=>`<div class="tl-item ${i<adj.length-1?'done':''}"><div class="tl-date">${h[0]}</div><div class="tl-title">${h[1]} · <span class="num">${h[2]}</span></div></div>`).join('')}</div>`:''}
+    ${a.status==='rejected'?`<div class="note">Начисление отклонено: сделка проиграна, основание для выплаты отсутствует.</div>`:''}
+    <div style="margin-top:12px"><button class="btn btn-ghost" onclick="closeModal();openDeal('${a.deal}')">К сделке</button> <button class="btn btn-ghost" onclick="alert('Демо: создать обращение по начислению (ft-08)')">Вопрос по начислению</button></div>
+  `,'lg');
+}
+
+/* ============================================================
+   АГЕНТ: ВЫПЛАТЫ
+============================================================ */
+function payoutsList(){
+  return pageHead('Выплаты','Реестр выплат и их состав',`<button class="btn btn-ghost" onclick="alert('Демо: экспорт реестра выплат в CSV (ft-06)')">${ic('download')} Экспорт CSV</button>`)+
+  `<div class="card"><table><thead><tr><th>Номер</th><th>Период</th><th>Способ</th><th>Дата</th><th class="right">Сумма</th><th>Статус</th></tr></thead><tbody>
+    ${PAYOUTS.map(p=>`<tr onclick="openPayout('${p.id}')"><td class="t-strong">${p.number}</td><td>${p.period}</td><td>${p.method}</td><td class="t-muted">${p.date||'—'}</td><td class="right num t-strong">${fmtMoney(p.amount)}</td><td>${badge(p.status)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend" style="margin-top:12px">Статусы: ${['draft','in_registry','sent','confirmed'].map(s=>badge(s)).join(' ')}</div>`;
+}
+function openPayout(id){
+  const p=PAYOUTS.find(x=>x.id===id);
+  const items=p.accruals.map(aid=>ACCRUALS.find(a=>a.id===aid)).filter(Boolean);
+  modal('Выплата '+p.number,`
+    <div style="margin-bottom:8px">${badge(p.status)}</div>
+    <div class="kv">
+      <div class="k">Период</div><div>${p.period}</div>
+      <div class="k">Способ</div><div>${p.method}</div>
+      <div class="k">Дата</div><div>${p.date||'—'}</div>
+      <div class="k">Подтверждающий документ</div><div>${p.doc!=='—'?`<a href="javascript:void(0)" onclick="alert('Демо: скачивание документа (ft-07)')">${p.doc}</a>`:'—'}</div>
+    </div>
+    <div class="section-t">Состав выплаты (начисления)</div>
+    <div class="card"><table><thead><tr><th>Сделка</th><th>Клиент</th><th>Период</th><th class="right">Сумма</th></tr></thead><tbody>
+      ${items.map(a=>`<tr onclick="closeModal();openAccrual('${a.id}')"><td class="t-strong">${dealTitle(a.deal)}</td><td>${clientName(a.client)}</td><td>${a.period}</td><td class="right num">${fmtMoney(a.amount)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="3" class="right t-strong">Итого</td><td class="right num t-strong">${fmtMoney(p.amount)}</td></tr></tfoot></table></div>
+  `,'lg');
+}
+
+/* ============================================================
+   ДОКУМЕНТЫ
+============================================================ */
+function documentsList(scope){
+  const docs=scope==='client'?DOCUMENTS.filter(d=>['Договор','Акт','Счёт'].includes(d.type)):DOCUMENTS;
+  return pageHead('Документы',scope==='client'?'Документы по сопровождению':'Документы по агентскому договору, периодам и выплатам')+
+  `<div class="card"><table><thead><tr><th>Документ</th><th>Тип</th><th>Привязка</th><th>Дата</th><th>Размер</th><th></th></tr></thead><tbody>
+    ${docs.map(d=>`<tr onclick="alert('Демо: предпросмотр / скачивание «${d.name}» + запись в историю скачиваний (ft-07)')"><td><div style="display:flex;align-items:center;gap:10px">${ic('doc')}<span class="t-strong">${d.name}</span></div></td><td>${d.type}</td><td class="t-muted">${d.scope}</td><td class="t-muted">${d.date}</td><td class="t-muted">${d.size}</td><td class="right"><button class="btn btn-ghost" onclick="event.stopPropagation();alert('Демо: скачивание файла')">${ic('download')}</button></td></tr>`).join('')}
+  </tbody></table></div>
+  ${scope!=='client'?'<div class="note" style="margin-top:14px">В MVP документы доступны только на просмотр и скачивание. Workflow согласования — Phase 2 (решение №5).</div>':''}`;
+}
+
+/* ============================================================
+   ОБРАЩЕНИЯ
+============================================================ */
+function supportList(scope){
+  const rows=SUPPORT.filter(s=>s.org===scope);
+  return pageHead('Обращения','Запросы в компанию: категории, статусы, история',`<button class="btn btn-primary" onclick="alert('Демо: форма нового обращения — категория, приоритет, текст, вложения (ft-08)')">+ Новое обращение</button>`)+
+  `<div class="card"><table><thead><tr><th>Тема</th><th>Категория</th><th>Приоритет</th><th>Обновлено</th><th>Статус</th></tr></thead><tbody>
+    ${rows.map(s=>`<tr onclick="openTicket('${s.id}')"><td><div class="t-strong">${s.subject}</div>${s.collab?'<div class="t-muted">'+ic('support')+' связано с чатом Bitrix24 (Collab)</div>':''}</td><td>${s.cat}</td><td>${badge(s.priority)}</td><td class="t-muted">${s.updated}</td><td>${badge(s.status)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function openTicket(id){
+  const s=SUPPORT.find(x=>x.id===id);
+  modal(s.subject,`
+    <div style="display:flex;gap:8px;margin-bottom:10px">${badge(s.status)}${badge(s.priority)}<span class="badge b-gray">${s.cat}</span></div>
+    <div class="section-t">Переписка</div>
+    ${s.msgs.map(m=>`<div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:${m[0].includes('Поддержка')?'linear-gradient(135deg,#16a34a,#0ea5e9)':'linear-gradient(135deg,#4f8bff,#7c3aed)'}">${m[0].split(' ').slice(-2).map(x=>x[0]).join('')}</div><div style="flex:1"><div class="feed-t">${m[0]} <span class="t-muted" style="font-weight:400">· ${m[1]}</span></div><div style="margin-top:3px">${m[2]}</div></div></div>`).join('')}
+    ${s.collab?'<div class="note" style="margin-top:8px">'+ic('support')+' Доступен переход в связанный чат Bitrix24 (Collab) для живого обсуждения.</div>':''}
+    <div style="margin-top:14px;display:flex;gap:8px"><input class="input" placeholder="Написать сообщение…" style="flex:1"><button class="btn btn-primary" onclick="alert('Демо: отправка комментария + уведомление (ft-08/ft-09)')">Отправить</button></div>
+  `,'lg');
+}
+
+/* ============================================================
+   УВЕДОМЛЕНИЯ
+============================================================ */
+function notificationsView(){
+  return pageHead('Уведомления','События по сделкам, начислениям, выплатам, документам и обращениям',`<button class="btn btn-ghost" onclick="NOTIFS.forEach(n=>n.unread=false);rerender('notifications')">Отметить все прочитанными</button>`)+
+  `<div class="card"><div class="card-pad" style="padding-top:6px">
+    ${NOTIFS.map(n=>`<div class="feed-item" style="${n.unread?'':'opacity:.7'}">${feedIc(n)}<div style="flex:1"><div class="feed-t">${n.title} ${n.unread?'<span class="dot" style="position:static;display:inline-block;margin-left:6px"></span>':''}</div><div class="feed-s">${n.time}</div></div></div>`).join('')}
+  </div></div>
+  <div class="legend" style="margin-top:12px">Каналы MVP: email, in-app. Позже: Telegram / SMS / push (ft-09).</div>`;
+}
+function feedIc(n){const map={commission:['money','#16a34a'],payout:['payout','#2563eb'],support:['support','#d97706'],deal:['deal','#7c3aed'],doc:['doc','#64748b']};const m=map[n.type]||['bell','#64748b'];return `<div class="feed-ic" style="background:${m[1]}1a;color:${m[1]}">${ic(m[0])}</div>`;}
+
+/* ============================================================
+   КЛИЕНТСКИЙ КАБИНЕТ
+============================================================ */
+function clientDashboard(){
+  const sp=SUPPORT_PLAN;
+  const open=SUPPORT.filter(s=>s.org==='client'&&['new','in_progress','waiting'].includes(s.status)).length;
+  return pageHead('Дашборд','Кабинет клиента на сопровождении · ООО «Ромашка»')+
+  `<div class="grid kpis">
+    <div class="card kpi"><div class="kpi-ic" style="background:#16a34a1a;color:#16a34a">${ic('shield')}</div><div class="k-label">Статус сопровождения</div><div class="k-val" style="font-size:18px;margin-top:10px">${badge(sp.status)}</div><div class="k-sub">${sp.tariff} · ${sp.sla}</div></div>
+    <div class="card kpi"><div class="kpi-ic" style="background:#2563eb1a;color:#2563eb">${ic('cal')}</div><div class="k-label">Период действия</div><div class="k-val" style="font-size:16px;margin-top:12px">до 31.12.2026</div><div class="k-sub">${sp.paid}</div></div>
+    <div class="card kpi"><div class="kpi-ic" style="background:#d977061a;color:#d97706">${ic('support')}</div><div class="k-label">Открытых обращений</div><div class="k-val">${open}</div><div class="k-sub">в работе у поддержки</div></div>
+    <div class="card kpi"><div class="kpi-ic" style="background:#7c3aed1a;color:#7c3aed">${ic('client')}</div><div class="k-label">Ответственный</div><div class="k-val" style="font-size:16px;margin-top:12px">${sp.manager}</div><div class="k-sub">персональный менеджер</div></div>
+  </div>
+  <div class="grid cols-2" style="margin-top:16px">
+    <div class="card"><div class="card-h"><h3>Лента сопровождения</h3><div class="top-spacer"></div><a href="javascript:void(0)" onclick="go('sopr')">Подробнее →</a></div>
+      <div class="card-pad"><div class="timeline">${sp.events.map((e,i)=>`<div class="tl-item ${i>0?'done':''}"><div class="tl-date">${e[0]}</div><div class="tl-title">${e[1]}</div></div>`).join('')}</div></div></div>
+    <div class="card"><div class="card-h"><h3>Мои обращения</h3><div class="top-spacer"></div><a href="javascript:void(0)" onclick="go('support')">Все →</a></div>
+      <table><tbody>${SUPPORT.filter(s=>s.org==='client').map(s=>`<tr onclick="openTicket('${s.id}')"><td class="t-strong">${s.subject}</td><td>${badge(s.status)}</td></tr>`).join('')}</tbody></table></div>
+  </div>`;
+}
+function soprView(){
+  const sp=SUPPORT_PLAN;
+  return pageHead('Сопровождение','Условия и статус договора обслуживания')+
+  `<div class="grid cols-2">
+    <div class="card card-pad">
+      <div class="section-t">Условия</div>
+      <div class="kv">
+        <div class="k">Статус</div><div>${badge(sp.status)}</div>
+        <div class="k">Договор</div><div class="t-strong">${sp.contract}</div>
+        <div class="k">Тариф</div><div>${sp.tariff}</div>
+        <div class="k">Период</div><div>${sp.period}</div>
+        <div class="k">Оплата</div><div>${sp.paid}</div>
+        <div class="k">SLA</div><div>${sp.sla}</div>
+        <div class="k">Ответственный</div><div>${sp.manager}</div>
+      </div>
+      <div style="margin-top:16px"><button class="btn btn-primary" onclick="go('support')">Создать обращение</button></div>
+    </div>
+    <div class="card card-pad">
+      <div class="section-t">Состав услуг (тариф «${sp.tariff}»)</div>
+      ${sp.services.map(s=>`<div class="feed-item"><div class="feed-ic" style="background:#e7f6ec;color:#16a34a">${ic('check')}</div><div class="feed-t">${s}</div></div>`).join('')}
+      <div class="section-t" style="margin-top:18px">История событий</div>
+      <div class="timeline">${sp.events.map((e,i)=>`<div class="tl-item ${i>0?'done':''}"><div class="tl-date">${e[0]}</div><div class="tl-title">${e[1]}</div></div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   MODAL + RERENDER
+============================================================ */
+function modal(title,body,size=''){
+  const o=document.createElement('div');o.className='overlay';o.id='ov';
+  o.innerHTML=`<div class="modal ${size}"><div class="modal-h"><h3>${title}</h3><div class="top-spacer"></div><button class="x" onclick="closeModal()">✕</button></div><div class="modal-b">${body}</div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o)closeModal();});
+  document.body.appendChild(o);
+}
+function closeModal(){const o=document.getElementById('ov');if(o)o.remove();}
+function rerender(view){document.getElementById('content').innerHTML=renderView(ORGS[STATE.org],view);}
+
+/* ============================================================
+   INIT
+============================================================ */
+render();
+</script>
+</body>
+</html>
