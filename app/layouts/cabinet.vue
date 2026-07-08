@@ -20,7 +20,13 @@ const roleLabel = computed(() => {
   const role = state.value?.context?.role
   return (role && ROLE_LABEL[role]) || role || ''
 })
-const sectionTitle = computed(() => route.path.startsWith('/clients') ? 'Клиенты' : 'Дашборд')
+const sectionTitle = computed(() => {
+  if (route.path.startsWith('/clients')) return 'Клиенты'
+  if (route.path.startsWith('/deals')) return 'Сделки'
+  if (route.path.startsWith('/commission')) return 'Вознаграждение'
+  if (route.path.startsWith('/payouts')) return 'Выплаты'
+  return 'Дашборд'
+})
 const initials = computed(() => {
   const name = (state.value?.user?.fullName as string) || ''
   return name.trim().split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2)
@@ -44,6 +50,18 @@ const initials = computed(() => {
       <NuxtLink to="/clients" class="nav-item" :class="{ active: route.path.startsWith('/clients') }">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
         <span>Клиенты</span>
+      </NuxtLink>
+      <NuxtLink to="/deals" class="nav-item" :class="{ active: route.path.startsWith('/deals') }">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 7l2-3h14l2 3M3 7v12a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7M9 11a3 3 0 0 0 6 0"/></svg>
+        <span>Сделки</span>
+      </NuxtLink>
+      <NuxtLink to="/commission" class="nav-item" :class="{ active: route.path.startsWith('/commission') }">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Вознаграждение</span>
+      </NuxtLink>
+      <NuxtLink to="/payouts" class="nav-item" :class="{ active: route.path.startsWith('/payouts') }">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h3v-4h-3z"/></svg>
+        <span>Выплаты</span>
       </NuxtLink>
     </aside>
     <main class="main">
