@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, timestamp, integer, bigint, boolean, pgEnum } from 'drizzle-orm/pg-core'
+import { pgTable, uuid, text, timestamp, integer, bigint, boolean, pgEnum, jsonb } from 'drizzle-orm/pg-core'
 
 export const orgType = pgEnum('org_type', ['agent', 'client'])
 export const memberRole = pgEnum('member_role', [
@@ -78,4 +78,52 @@ export const auditLog = pgTable('audit_log', {
   objectId: text('object_id'),
   meta: text('meta'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const deals = pgTable('deals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  clientId: uuid('client_id').notNull().references(() => clients.id),
+  code: text('code'),                 // demo ref e.g. 'd1' (for seed linking; optional)
+  title: text('title').notNull(),
+  stage: text('stage').notNull(),     // won | progress | lost
+  pay: text('pay').notNull(),         // paid | partial | unpaid
+  sum: bigint('sum', { mode: 'number' }).notNull().default(0),
+  currency: text('currency').notNull().default('RUB'),
+  createdAt: timestamp('created_at'),
+  planClose: timestamp('plan_close'),
+  factClose: timestamp('fact_close'),
+  manager: text('manager'),
+  commStatus: text('comm_status'),    // expected|accrued|confirmed|paid|rejected|adjusted
+  stageHistory: jsonb('stage_history'),   // [{date,title,done}]
+})
+
+export const accruals = pgTable('accruals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  dealId: uuid('deal_id').references(() => deals.id),
+  clientId: uuid('client_id').references(() => clients.id),
+  code: text('code'),                 // 'a1'
+  period: text('period'),
+  base: bigint('base', { mode: 'number' }).notNull().default(0),
+  rate: text('rate'),
+  type: text('type'),
+  amount: bigint('amount', { mode: 'number' }).notNull().default(0),
+  status: text('status').notNull(),   // expected|accrued|confirmed|paid|rejected|adjusted
+  formula: text('formula'),
+  event: text('event'),
+  adjustments: jsonb('adjustments'),  // [[date,text,delta], ...] or null
+})
+
+export const payouts = pgTable('payouts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  orgId: uuid('org_id').notNull().references(() => organizations.id),
+  number: text('number').notNull(),
+  period: text('period'),
+  status: text('status').notNull(),   // draft|in_registry|sent|confirmed|cancelled
+  amount: bigint('amount', { mode: 'number' }).notNull().default(0),
+  method: text('method'),
+  date: timestamp('date'),
+  doc: text('doc'),
+  accrualCodes: jsonb('accrual_codes'), // ['a1'] demo refs; mapped to accrual ids at read time
 })
