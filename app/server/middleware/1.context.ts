@@ -1,7 +1,7 @@
-import { and, eq, gt } from 'drizzle-orm'
+import { and, eq, gt, asc } from 'drizzle-orm'
 import { db, schema } from '../db/client'
 import { hashToken } from '../utils/session'
-import type { Membership } from '../utils/acl'
+import type { AuthState } from '../utils/context'
 
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event).pathname
@@ -24,8 +24,9 @@ export default defineEventHandler(async (event) => {
   }).from(schema.memberships)
     .innerJoin(schema.organizations, eq(schema.memberships.orgId, schema.organizations.id))
     .where(eq(schema.memberships.userId, user.id))
+    .orderBy(asc(schema.organizations.type), asc(schema.organizations.createdAt))
 
-  const memberships: (Membership & { orgName: string })[] = rows.map(r => ({
+  const memberships: AuthState['memberships'] = rows.map(r => ({
     orgId: r.orgId, orgType: r.orgType, role: r.role, status: r.status, orgName: r.orgName,
   }))
   event.context.auth = { user: { id: user.id, fullName: user.fullName, email: user.email }, memberships }

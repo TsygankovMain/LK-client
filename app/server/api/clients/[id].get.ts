@@ -1,13 +1,10 @@
 import { and, eq } from 'drizzle-orm'
 import { db, schema } from '../../db/client'
-import { resolveContext } from '../../utils/acl'
-import { unauthorized, forbidden } from '../../utils/errors'
+import { canSeeFinance } from '../../utils/acl'
+import { requireAgentContext } from '../../utils/context'
 
 export default defineEventHandler(async (event) => {
-  const auth = event.context.auth
-  if (!auth) throw unauthorized()
-  const ctx = resolveContext(auth.memberships, getQuery(event).org as string | undefined)
-  if (!ctx || ctx.orgType !== 'agent') throw forbidden()
+  const { ctx } = requireAgentContext(event)
 
   const id = getRouterParam(event, 'id')!
   const [client] = await db.select().from(schema.clients)
@@ -17,5 +14,6 @@ export default defineEventHandler(async (event) => {
   const contacts = client.contactsAllowed
     ? [{ name: 'Контактное лицо', role: '—', phone: '—' }]
     : []
-  return { client, contacts }
+  const payload = canSeeFinance(ctx.role) ? client : { ...client, dealsSum: null }
+  return { client: payload, contacts }
 })
