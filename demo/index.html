@@ -780,7 +780,7 @@ function supportList(scope){
   const rows=SUPPORT.filter(s=>s.org===scope);
   return pageHead('Обращения','Запросы в компанию: категории, статусы, история',`<button class="btn btn-primary" onclick="alert('Демо: форма нового обращения — категория, приоритет, текст, вложения (ft-08)')">+ Новое обращение</button>`)+
   `<div class="card"><table><thead><tr><th>Тема</th><th>Категория</th><th>Приоритет</th><th>Обновлено</th><th>Статус</th></tr></thead><tbody>
-    ${rows.map(s=>`<tr onclick="openTicket('${s.id}')"><td><div class="t-strong">${s.subject}</div>${s.collab?'<div class="t-muted">'+ic('support')+' связано с чатом Bitrix24 (Collab)</div>':''}</td><td>${s.cat}</td><td>${badge(s.priority)}</td><td class="t-muted">${s.updated}</td><td>${badge(s.status)}</td></tr>`).join('')}
+    ${rows.map(s=>`<tr onclick="openTicket('${s.id}')"><td><div class="t-strong">${s.subject}</div>${s.collab?'<div class="t-muted">'+ic('support')+' живой чат · Открытые линии (виджет)</div>':''}</td><td>${s.cat}</td><td>${badge(s.priority)}</td><td class="t-muted">${s.updated}</td><td>${badge(s.status)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function openTicket(id){
@@ -789,7 +789,7 @@ function openTicket(id){
     <div style="display:flex;gap:8px;margin-bottom:10px">${badge(s.status)}${badge(s.priority)}<span class="badge b-gray">${s.cat}</span></div>
     <div class="section-t">Переписка</div>
     ${s.msgs.map(m=>`<div class="feed-item"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:${m[0].includes('Поддержка')?'linear-gradient(135deg,#16a34a,#0ea5e9)':'linear-gradient(135deg,#4f8bff,#7c3aed)'}">${m[0].split(' ').slice(-2).map(x=>x[0]).join('')}</div><div style="flex:1"><div class="feed-t">${m[0]} <span class="t-muted" style="font-weight:400">· ${m[1]}</span></div><div style="margin-top:3px">${m[2]}</div></div></div>`).join('')}
-    ${s.collab?'<div class="note" style="margin-top:8px">'+ic('support')+' Доступен переход в связанный чат Bitrix24 (Collab) для живого обсуждения.</div>':''}
+    ${s.collab?'<div class="note" style="margin-top:8px">'+ic('support')+' Живой чат через Открытые линии — встроенный виджет чата.</div>':''}
     <div style="margin-top:14px;display:flex;gap:8px"><input class="input" placeholder="Написать сообщение…" style="flex:1"><button class="btn btn-primary" onclick="alert('Демо: отправка комментария + уведомление (ft-08/ft-09)')">Отправить</button></div>
   `,'lg');
 }
