@@ -38,6 +38,9 @@ export interface Company {
   agentCompanyId: number | null
   projectId: number | null
   inn: string | null
+  // Agent reward rate in PERCENT (Bitrix `ufCrmAgentRate`, double). Present for
+  // agent companies; null when absent / non-agent. Consumed by the commission engine.
+  rate: number | null
 }
 
 export interface Deal {
@@ -63,6 +66,9 @@ export interface Payout {
   agentCompanyId: number | null
   period: string
   amount: number
+  // CANONICAL payout status code — one of: draft | in_registry | sent | confirmed | cancelled.
+  // Derived in bitrix.ts (mapPayout) from the СПА enum field `ufCrm76Status` (enum id) via the
+  // status-enum map; write-back resolves the canonical code back to the enum id.
   status: string
   method: string | null
   date: string | null

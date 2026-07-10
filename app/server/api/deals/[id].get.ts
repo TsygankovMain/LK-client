@@ -7,14 +7,28 @@ export default defineEventHandler(async (event) => {
   const { ctx } = requireAgentContext(event)
   const id = Number(getRouterParam(event, 'id'))
 
-  const [deals, companies, projects] = await Promise.all([
+  const [deals, companies, projects, payouts] = await Promise.all([
     getSnapshot('deals'),
     getSnapshot('companies'),
     getSnapshot('projects'),
+    getSnapshot('payouts'),
   ])
 
   const d = deals.find(x => x.id === id && x.agentCompanyId === ctx.agentCompanyId)
   if (!d) throw createError({ statusCode: 404, statusMessage: 'Сделка не найдена' })
+
+  // Выплаты этой сделки: выплаты текущего агента, чей массив dealIds включает id
+  // сделки. Доступ на уровне агентства — отдельного финансового гейта нет.
+  const dealPayouts = payouts
+    .filter(p => p.agentCompanyId === ctx.agentCompanyId && Array.isArray(p.dealIds) && p.dealIds.includes(d.id))
+    .map(p => ({
+      id: p.id,
+      period: p.period,
+      amount: p.amount,
+      status: p.status,
+      method: p.method,
+      date: p.date,
+    }))
 
   const clientName = d.companyId != null
     ? companies.find(c => c.id === d.companyId)?.title ?? null
@@ -43,5 +57,5 @@ export default defineEventHandler(async (event) => {
   }
 
   // TODO Ф3: вознаграждение считаем из СПА «Выплаты» — локальной таблицы начислений нет.
-  return { deal, accrual: null }
+  return { deal, accrual: null, payouts: dealPayouts }
 })

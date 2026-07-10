@@ -7,6 +7,23 @@ const { data } = await useAsyncData(`deal-${id}`, () => useApi()(`/deals/${id}`)
 function money(n?: number | null) { return (Number(n) || 0).toLocaleString('ru-RU') + ' ₽' }
 function fmtDate(v?: string | null) { return v ? String(v).slice(0, 10) : '—' }
 
+// Вкладки карточки сделки: «Обзор» (по умолчанию) и «Выплаты».
+const activeTab = ref<'overview' | 'payouts'>('overview')
+const payouts = computed<any[]>(() => data.value?.payouts ?? [])
+
+// Канонический код статуса выплаты → RU-лейбл + цвет бейджа (локальная карта,
+// совпадает со страницей /payouts; useBadges НЕ трогаем).
+const PAYOUT_STATUS: Record<string, { cls: string; label: string }> = {
+  draft:       { cls: 'b-gray',  label: 'Черновик' },
+  in_registry: { cls: 'b-amber', label: 'В реестре' },
+  sent:        { cls: 'b-blue',  label: 'Отправлено' },
+  confirmed:   { cls: 'b-green', label: 'Подтверждено' },
+  cancelled:   { cls: 'b-red',   label: 'Отменено' },
+}
+function payoutBadge(s?: string | null) {
+  return PAYOUT_STATUS[s || ''] || { cls: 'b-gray', label: s || '—' }
+}
+
 // stageHistory is only seeded for a few demo deals; synthesize a minimal
 // 2-step timeline for the rest, mirroring demo/index.html's openDeal() fallback.
 const history = computed<{ date: string; title: string; done: string }[]>(() => {
@@ -32,6 +49,15 @@ const history = computed<{ date: string; title: string; done: string }[]>(() => 
       <span class="badge" :class="badge(data.deal.pay).cls">{{ badge(data.deal.pay).label }}</span>
       <span class="badge" :class="badge(data.deal.commStatus).cls">{{ badge(data.deal.commStatus).label }}</span>
     </div>
+
+    <div class="tabs">
+      <div class="tab" :class="{ active: activeTab === 'overview' }" @click="activeTab = 'overview'">Обзор</div>
+      <div class="tab" :class="{ active: activeTab === 'payouts' }" @click="activeTab = 'payouts'">
+        Выплаты<template v-if="payouts.length"> · {{ payouts.length }}</template>
+      </div>
+    </div>
+
+    <template v-if="activeTab === 'overview'">
     <div class="grid cols-2">
       <div class="card card-pad">
         <div class="section-t">Параметры сделки</div>
@@ -67,6 +93,33 @@ const history = computed<{ date: string; title: string; done: string }[]>(() => 
       </div>
       <div style="margin-top:10px"><NuxtLink :to="`/commission/${data.accrual.id}`">Открыть начисление →</NuxtLink></div>
     </div>
+    </template>
+
+    <template v-else>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Период</th>
+              <th class="right">Сумма</th>
+              <th>Метод</th>
+              <th>Статус</th>
+              <th>Дата</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="p in payouts" :key="p.id" @click="navigateTo(`/payouts/${p.id}`)">
+              <td class="t-strong">{{ p.period }}</td>
+              <td class="right num t-strong">{{ money(p.amount) }}</td>
+              <td>{{ p.method || '—' }}</td>
+              <td><span class="badge" :class="payoutBadge(p.status).cls">{{ payoutBadge(p.status).label }}</span></td>
+              <td class="t-muted">{{ fmtDate(p.date) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="!payouts.length" class="empty">Выплат по этой сделке нет</div>
+      </div>
+    </template>
   </div>
   <div v-else class="empty">Сделка не найдена</div>
 </template>

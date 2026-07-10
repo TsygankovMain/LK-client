@@ -110,17 +110,30 @@ function strOrNull(v: unknown): string | null {
   return s === '' ? null : s
 }
 
-/** CRM company entity-link "CO_<id>" → numeric id (else null). */
+/**
+ * CRM company entity-link → numeric id (else null). Accepts BOTH the API-set
+ * form "CO_<id>" and the bare "<id>" that the Bitrix UI stores when the «Агент»
+ * field is set manually. Also tolerates arrays (takes the first).
+ */
 function parseCoId(raw: unknown): number | null {
   if (raw == null) return null
-  const m = /CO_(\d+)/.exec(String(raw))
+  const v = Array.isArray(raw) ? raw[0] : raw
+  if (v == null) return null
+  const s = String(v).trim()
+  const m = /CO_(\d+)/.exec(s) ?? /^(\d+)$/.exec(s)
   return m ? Number(m[1]) : null
 }
 
-/** SPA-1102 (project) entity-link "DYNAMIC_1102_<id>" → numeric id (else null). */
+/**
+ * SPA-1102 (project) entity-link → numeric id (else null). Accepts the API form
+ * "DYNAMIC_1102_<id>" and a bare "<id>" from a manual UI binding.
+ */
 function parseProjectId(raw: unknown): number | null {
   if (raw == null) return null
-  const m = /DYNAMIC_1102_(\d+)/.exec(String(raw))
+  const v = Array.isArray(raw) ? raw[0] : raw
+  if (v == null) return null
+  const s = String(v).trim()
+  const m = /DYNAMIC_1102_(\d+)/.exec(s) ?? /^(\d+)$/.exec(s)
   return m ? Number(m[1]) : null
 }
 
@@ -192,6 +205,7 @@ function mapCompany(r: any): Company {
     agentCompanyId: parseCoId(r.ufCrmAgent),
     projectId: parseProjectId(r.ufCrmProject),
     inn: strOrNull(r.ufCrm_1780389432692),
+    rate: numOrNull(r.ufCrmAgentRate), // reward rate in percent (double)
   }
 }
 
@@ -238,21 +252,31 @@ function parseMoney(v: any): number {
   return Number.isFinite(n) ? n : 0
 }
 
-// stageId like "DT1152_82:CONFIRMED" → the coarse status code ("CONFIRMED").
-function stageToStatus(stageId: any): string {
-  const s = String(stageId ?? '')
-  return (s.includes(':') ? s.split(':').pop()! : s) || 'NEW'
+// CANONICAL payout status codes used everywhere in app code (store.Payout.status).
+export type PayoutStatusCode = 'draft' | 'in_registry' | 'sent' | 'confirmed' | 'cancelled'
+
+// Bitrix СПА «Выплаты» enum LABELS (ufCrm76Status VALUEs) ↔ canonical codes.
+// enum ids per the portal: 342/344/346/348/350 — but ids are resolved live from
+// the field schema (below), so only the stable label text is hard-coded here.
+const PAYOUT_STATUS_LABEL_TO_CODE: Record<string, PayoutStatusCode> = {
+  'Черновик': 'draft',
+  'В реестре': 'in_registry',
+  'Отправлено': 'sent',
+  'Подтверждено': 'confirmed',
+  'Отменено': 'cancelled',
 }
 
 // СПА «Выплаты» fields carry the process-id prefix ufCrm76* (SPA id 76 / entityTypeId 1152).
-function mapPayout(r: any, methodMap: Map<string, string>): Payout {
+// `statusMap` is the enum-id → canonical-code map (see loadPayoutStatusMap); default 'draft'.
+function mapPayout(r: any, methodMap: Map<string, string>, statusMap: Map<string, PayoutStatusCode>): Payout {
   const rawMethod = r.ufCrm76Method
+  const rawStatus = r.ufCrm76Status
   return {
     id: Number(r.id),
     agentCompanyId: parseCoId(r.ufCrm76Agent),
     period: strOrNull(r.ufCrm76Period) ?? '',
     amount: parseMoney(r.ufCrm76Amount),
-    status: stageToStatus(r.stageId),
+    status: (rawStatus != null && rawStatus !== '' ? statusMap.get(String(rawStatus)) : undefined) ?? 'draft',
     method: rawMethod != null && rawMethod !== '' ? (methodMap.get(String(rawMethod)) ?? String(rawMethod)) : null,
     date: strOrNull(r.ufCrm76Paydate),
     dealIds: parseDealIds(r.ufCrm76Deals),
@@ -272,6 +296,35 @@ async function loadPayoutMethodMap(etId: string): Promise<Map<string, string>> {
     payoutMethodMapCache = map
   } catch { /* leave empty — method then shows the raw id */ }
   return map
+}
+
+// Resolve the payout «Статус» enumeration (enum id → canonical code), cached like
+// the method map. Reads /items/<etId>/fields and maps each item's VALUE (Russian
+// label) through PAYOUT_STATUS_LABEL_TO_CODE. Unknown labels are skipped (mapPayout
+// then falls back to 'draft').
+let payoutStatusMapCache: Map<string, PayoutStatusCode> | null = null
+async function loadPayoutStatusMap(etId: string): Promise<Map<string, PayoutStatusCode>> {
+  if (payoutStatusMapCache) return payoutStatusMapCache
+  const map = new Map<string, PayoutStatusCode>()
+  try {
+    const json = await vibeFetch<{ fields?: Record<string, { items?: { ID: unknown; VALUE: unknown }[] }> }>(`/items/${etId}/fields`)
+    const items = json.data?.fields?.ufCrm76Status?.items
+    if (Array.isArray(items)) {
+      for (const it of items) {
+        if (it?.ID == null) continue
+        const code = PAYOUT_STATUS_LABEL_TO_CODE[String(it.VALUE ?? '').trim()]
+        if (code) map.set(String(it.ID), code)
+      }
+    }
+    payoutStatusMapCache = map
+  } catch { /* leave empty — status then defaults to 'draft' */ }
+  return map
+}
+
+/** Canonical status code → СПА enum id, via the (inverted) status map. */
+function statusCodeToEnumId(code: string, statusMap: Map<string, PayoutStatusCode>): string | undefined {
+  for (const [id, c] of statusMap) if (c === code) return id
+  return undefined
 }
 
 // --- list fetchers -----------------------------------------------------------
@@ -309,18 +362,21 @@ export async function fetchProjects(): Promise<Project[]> {
 export async function fetchPayouts(): Promise<Payout[]> {
   const etId = process.env.PAYOUTS_ENTITY_TYPE_ID
   if (!etId) return []
-  const methodMap = await loadPayoutMethodMap(etId)
+  const [methodMap, statusMap] = await Promise.all([loadPayoutMethodMap(etId), loadPayoutStatusMap(etId)])
   const rows = await vibeListAll(`items/${etId}`)
-  return rows.map((r) => mapPayout(r, methodMap))
+  return rows.map((r) => mapPayout(r, methodMap, statusMap))
 }
 
 // --- payout write-back -------------------------------------------------------
 
 export interface PayoutInput {
+  title?: string
   agentCompanyId?: number | null
   period?: string
   amount?: number
-  status?: string
+  base?: number
+  rate?: number
+  status?: string // canonical code (draft | in_registry | sent | confirmed | cancelled)
   method?: string | null
   date?: string | null
   dealIds?: number[]
@@ -328,19 +384,26 @@ export interface PayoutInput {
 }
 
 /**
- * Provisional PayoutInput → СПА fields mapping.
- * TODO: confirm the real ufCrm* field codes once the СПА «Выплаты» is created.
+ * PayoutInput → FLAT СПА «Выплаты» body (ufCrm76* field codes, no {fields} wrapper).
+ * Money fields are serialised as "<n>|RUB"; deals as "D_<id>"; the canonical status
+ * code is resolved to its enum id via `statusMap` (skipped if unresolvable).
  */
-function payoutInputToFields(data: PayoutInput): Record<string, unknown> {
+function payoutInputToFields(data: PayoutInput, statusMap: Map<string, PayoutStatusCode>): Record<string, unknown> {
   const fields: Record<string, unknown> = {}
-  if (data.agentCompanyId != null) fields.ufCrmAgent = `CO_${data.agentCompanyId}`
-  if (data.period != null) fields.ufCrmPeriod = data.period
-  if (data.amount != null) fields.ufCrmAmount = data.amount
-  if (data.status != null) fields.ufCrmStatus = data.status
-  if (data.method != null) fields.ufCrmMethod = data.method
-  if (data.date != null) fields.ufCrmDate = data.date
-  if (data.doc != null) fields.ufCrmDoc = data.doc
-  if (data.dealIds != null) fields.ufCrmDeals = data.dealIds.map((id) => `D_${id}`)
+  if (data.title != null) fields.title = data.title
+  if (data.agentCompanyId != null) fields.ufCrm76Agent = `CO_${data.agentCompanyId}`
+  if (data.period != null) fields.ufCrm76Period = data.period
+  if (data.amount != null) fields.ufCrm76Amount = `${data.amount}|RUB`
+  if (data.base != null) fields.ufCrm76Base = `${data.base}|RUB`
+  if (data.rate != null) fields.ufCrm76Rate = String(data.rate)
+  if (data.status != null) {
+    const enumId = statusCodeToEnumId(data.status, statusMap)
+    if (enumId != null) fields.ufCrm76Status = enumId
+  }
+  if (data.method != null) fields.ufCrm76Method = data.method
+  if (data.date != null) fields.ufCrm76Paydate = data.date
+  if (data.doc != null) fields.ufCrm76Doc = data.doc
+  if (data.dealIds != null) fields.ufCrm76Deals = data.dealIds.map((id) => `D_${id}`)
   return fields
 }
 
@@ -348,32 +411,32 @@ function payoutInputToFields(data: PayoutInput): Record<string, unknown> {
 export async function createPayout(data: PayoutInput): Promise<Payout | null> {
   const etId = process.env.PAYOUTS_ENTITY_TYPE_ID
   if (!etId) {
-    // TODO: set PAYOUTS_ENTITY_TYPE_ID once the СПА «Выплаты» exists
     console.warn('[bitrix] createPayout skipped: PAYOUTS_ENTITY_TYPE_ID is not set')
     return null
   }
+  const [methodMap, statusMap] = await Promise.all([loadPayoutMethodMap(etId), loadPayoutStatusMap(etId)])
   const json = await vibeFetch<any>(`/items/${etId}`, {
     method: 'POST',
-    body: JSON.stringify({ fields: payoutInputToFields(data) }),
+    body: JSON.stringify(payoutInputToFields(data, statusMap)), // FLAT body — no {fields} wrapper
   })
   const item = Array.isArray(json.data) ? json.data[0] : (json.data?.item ?? json.data)
-  return item ? mapPayout(item) : null
+  return item ? mapPayout(item, methodMap, statusMap) : null
 }
 
 /** Update a payout record in the СПА «Выплаты». Returns null when the SPA env is unset. */
 export async function updatePayout(id: number, data: PayoutInput): Promise<Payout | null> {
   const etId = process.env.PAYOUTS_ENTITY_TYPE_ID
   if (!etId) {
-    // TODO: set PAYOUTS_ENTITY_TYPE_ID once the СПА «Выплаты» exists
     console.warn('[bitrix] updatePayout skipped: PAYOUTS_ENTITY_TYPE_ID is not set')
     return null
   }
+  const [methodMap, statusMap] = await Promise.all([loadPayoutMethodMap(etId), loadPayoutStatusMap(etId)])
   const json = await vibeFetch<any>(`/items/${etId}/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ fields: payoutInputToFields(data) }),
+    body: JSON.stringify(payoutInputToFields(data, statusMap)), // FLAT body — no {fields} wrapper
   })
   const item = Array.isArray(json.data) ? json.data[0] : (json.data?.item ?? json.data)
-  return item ? mapPayout(item) : null
+  return item ? mapPayout(item, methodMap, statusMap) : null
 }
 
 // --- auth live-fallback ------------------------------------------------------
