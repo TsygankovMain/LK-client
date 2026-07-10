@@ -1,26 +1,44 @@
 import type { H3Event } from 'h3'
-import { getQuery } from 'h3'
-import type { Membership, Context } from './acl'
-import { resolveContext } from './acl'
+import type { Role } from './store'
 import { unauthorized, forbidden } from './errors'
 
-export interface AuthUser { id: string; fullName: string; email: string }
-export interface AuthState { user: AuthUser; memberships: (Membership & { orgName: string })[] }
-
-declare module 'h3' {
-  interface H3EventContext { auth?: AuthState }
+// The authenticated identity, populated by middleware/1.context.ts from the
+// session record. Mirrors the session fields (see store.ts Session).
+export interface AuthState {
+  contactId: number
+  login: string
+  agentCompanyId: number | null
+  role: Role
 }
 
+// The resolved agent context consumed by the read endpoints (task 3). Narrower
+// than AuthState: agentCompanyId is guaranteed non-null and the caller is a
+// staff role (never 'client').
+export interface AgentCtx {
+  agentCompanyId: number
+  role: Role
+}
+
+declare module 'h3' {
+  interface H3EventContext {
+    auth?: AuthState
+  }
+}
+
+/** Require an authenticated request; 401 otherwise. */
 export function requireAuth(event: H3Event): AuthState {
   const auth = event.context.auth
   if (!auth) throw unauthorized()
   return auth
 }
 
-export function requireAgentContext(event: H3Event): { auth: AuthState; ctx: Context } {
+/**
+ * Require an authenticated agent-side request. Rejects clients and any user
+ * without an agent company, returning the narrowed AgentCtx the read endpoints
+ * filter their snapshot data by.
+ */
+export function requireAgentContext(event: H3Event): { auth: AuthState; ctx: AgentCtx } {
   const auth = requireAuth(event)
-  const orgId = getQuery(event).org as string | undefined
-  const ctx = resolveContext(auth.memberships, orgId)
-  if (!ctx || ctx.orgType !== 'agent') throw forbidden()
-  return { auth, ctx }
+  if (auth.role === 'client' || auth.agentCompanyId == null) throw forbidden()
+  return { auth, ctx: { agentCompanyId: auth.agentCompanyId, role: auth.role } }
 }

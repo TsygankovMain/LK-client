@@ -1,21 +1,13 @@
-export type Role =
-  | 'owner' | 'manager' | 'accountant' | 'viewer'
-  | 'client_owner' | 'client_manager' | 'client_viewer'
+import type { Role } from './store'
 
-export interface Membership {
-  orgId: string
-  orgType: 'agent' | 'client'
-  role: Role
-  status: 'invited' | 'active' | 'blocked' | 'revoked'
-}
-export interface Context { orgId: string; orgType: 'agent' | 'client'; role: Role }
+// Re-export the single source-of-truth Role from the store so endpoints can
+// import it from here without reaching into the store type module.
+export type { Role }
 
-export function resolveContext(memberships: Membership[], orgId?: string): Context | null {
-  const active = memberships.filter(m => m.status === 'active')
-  const m = orgId ? active.find(x => x.orgId === orgId) : active[0]
-  return m ? { orgId: m.orgId, orgType: m.orgType, role: m.role } : null
-}
-
+/**
+ * Finance visibility gate. Owners and agents see monetary fields; viewers and
+ * clients do not. Consumed by the read endpoints when projecting rows.
+ */
 export function canSeeFinance(role: Role): boolean {
-  return role !== 'viewer' && !role.startsWith('client_')
+  return role === 'owner' || role === 'agent'
 }

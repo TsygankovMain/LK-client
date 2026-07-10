@@ -1,39 +1,33 @@
-import { and, eq, inArray } from 'drizzle-orm'
-import { db, schema } from '../../db/client'
+import { getSnapshot } from '../../utils/store'
 import { canSeeFinance } from '../../utils/acl'
 import { requireAgentContext } from '../../utils/context'
 import { forbidden } from '../../utils/errors'
 
+// Карточка выплаты — финансовый блок (ft-06, П1): viewer не имеет доступа.
+// Из локального снапшота, только если выплата принадлежит текущему агенту (404).
 export default defineEventHandler(async (event) => {
   const { ctx } = requireAgentContext(event)
   if (!canSeeFinance(ctx.role)) throw forbidden()
 
-  const id = getRouterParam(event, 'id')!
-  const [row] = await db.select().from(schema.payouts)
-    .where(and(eq(schema.payouts.id, id), eq(schema.payouts.orgId, ctx.orgId)))
-    .limit(1)
-  if (!row) throw createError({ statusCode: 404, statusMessage: 'Выплата не найдена' })
+  const id = Number(getRouterParam(event, 'id'))
+  const payouts = await getSnapshot('payouts')
 
-  // accrualCodes хранит демо-коды начислений ('a1', ...) — резолвим их в начисления
-  // этой же организации при чтении (см. server/db/seed.ts) и не отдаём сырое поле наружу.
-  const { accrualCodes, ...payout } = row
-  const codes = (accrualCodes as string[] | null) ?? []
+  const p = payouts.find(x => x.id === id && x.agentCompanyId === ctx.agentCompanyId)
+  if (!p) throw createError({ statusCode: 404, statusMessage: 'Выплата не найдена' })
 
-  const items = codes.length
-    ? await db.select({
-        id: schema.accruals.id,
-        dealId: schema.accruals.dealId,
-        dealTitle: schema.deals.title,
-        clientId: schema.accruals.clientId,
-        clientName: schema.clients.name,
-        period: schema.accruals.period,
-        amount: schema.accruals.amount,
-        status: schema.accruals.status,
-      }).from(schema.accruals)
-        .innerJoin(schema.deals, eq(schema.accruals.dealId, schema.deals.id))
-        .innerJoin(schema.clients, eq(schema.accruals.clientId, schema.clients.id))
-        .where(and(eq(schema.accruals.orgId, ctx.orgId), inArray(schema.accruals.code, codes)))
-    : []
+  const payout = {
+    id: p.id,
+    number: `PAY-${p.id}`, // нет в снапшоте (v1: payouts.number) — производный номер
+    period: p.period,
+    status: p.status,
+    amount: p.amount,
+    method: p.method,
+    date: p.date,
+    doc: p.doc,
+  }
 
+  // TODO Ф3: состав выплаты (начисления) считаем из СПА «Выплаты» — локальной
+  // таблицы начислений в v2 нет, поэтому состав пуст. Итог берётся из payout.amount.
+  const items: [] = []
   return { payout, items }
 })

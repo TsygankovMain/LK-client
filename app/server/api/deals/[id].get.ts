@@ -1,48 +1,47 @@
-import { and, eq } from 'drizzle-orm'
-import { db, schema } from '../../db/client'
-import { canSeeFinance } from '../../utils/acl'
+import { getSnapshot } from '../../utils/store'
 import { requireAgentContext } from '../../utils/context'
 
+// Карточка сделки — из локального снапшота, только если сделка принадлежит
+// текущему агенту (иначе 404). Плюс имя клиента и название связанного проекта.
 export default defineEventHandler(async (event) => {
   const { ctx } = requireAgentContext(event)
-  const id = getRouterParam(event, 'id')!
+  const id = Number(getRouterParam(event, 'id'))
 
-  const [row] = await db.select({
-    id: schema.deals.id,
-    title: schema.deals.title,
-    clientId: schema.deals.clientId,
-    clientName: schema.clients.name,
-    stage: schema.deals.stage,
-    pay: schema.deals.pay,
-    sum: schema.deals.sum,
-    currency: schema.deals.currency,
-    createdAt: schema.deals.createdAt,
-    planClose: schema.deals.planClose,
-    factClose: schema.deals.factClose,
-    manager: schema.deals.manager,
-    commStatus: schema.deals.commStatus,
-    stageHistory: schema.deals.stageHistory,
-  }).from(schema.deals)
-    .innerJoin(schema.clients, eq(schema.deals.clientId, schema.clients.id))
-    .where(and(eq(schema.deals.id, id), eq(schema.deals.orgId, ctx.orgId)))
-    .limit(1)
-  if (!row) throw createError({ statusCode: 404, statusMessage: 'Сделка не найдена' })
+  const [deals, companies, projects] = await Promise.all([
+    getSnapshot('deals'),
+    getSnapshot('companies'),
+    getSnapshot('projects'),
+  ])
 
-  // Блок «Вознаграждение» карточки сделки — финансовые данные (ft-05, П1): viewer его не видит.
-  let accrual = null
-  if (canSeeFinance(ctx.role)) {
-    const [a] = await db.select({
-      id: schema.accruals.id,
-      formula: schema.accruals.formula,
-      base: schema.accruals.base,
-      rate: schema.accruals.rate,
-      amount: schema.accruals.amount,
-      status: schema.accruals.status,
-    }).from(schema.accruals)
-      .where(eq(schema.accruals.dealId, id))
-      .limit(1)
-    accrual = a ?? null
+  const d = deals.find(x => x.id === id && x.agentCompanyId === ctx.agentCompanyId)
+  if (!d) throw createError({ statusCode: 404, statusMessage: 'Сделка не найдена' })
+
+  const clientName = d.companyId != null
+    ? companies.find(c => c.id === d.companyId)?.title ?? null
+    : null
+  const projectTitle = d.projectId != null
+    ? projects.find(p => p.id === d.projectId)?.title ?? null
+    : null
+
+  const deal = {
+    id: d.id,
+    title: d.title,
+    clientId: d.companyId,
+    clientName,
+    projectId: d.projectId,
+    projectTitle,
+    stage: d.stage,
+    sum: d.sum,
+    currency: d.currency,
+    pay: null as string | null,          // нет в снапшоте (v1: deals.pay)
+    manager: null as string | null,      // нет в снапшоте
+    commStatus: null as string | null,   // нет в снапшоте (нет начислений в v2)
+    createdAt: null as string | null,    // нет в снапшоте
+    planClose: null as string | null,    // нет в снапшоте
+    factClose: null as string | null,    // нет в снапшоте
+    stageHistory: null as unknown,       // нет в снапшоте — страница синтезирует таймлайн
   }
 
-  return { deal: row, accrual }
+  // TODO Ф3: вознаграждение считаем из СПА «Выплаты» — локальной таблицы начислений нет.
+  return { deal, accrual: null }
 })

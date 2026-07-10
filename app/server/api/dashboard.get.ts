@@ -1,37 +1,52 @@
-import { eq } from 'drizzle-orm'
-import { db, schema } from '../db/client'
+import { getSnapshot } from '../utils/store'
 import { canSeeFinance } from '../utils/acl'
 import { requireAgentContext } from '../utils/context'
 
+// Дашборд организации-агента — из локального снапшота (companies + deals +
+// payouts), без Postgres/Drizzle.
 export default defineEventHandler(async (event) => {
   const { ctx } = requireAgentContext(event)
 
-  const clientRows = await db.select().from(schema.clients).where(eq(schema.clients.orgId, ctx.orgId))
-  const deals = await db.select().from(schema.deals).where(eq(schema.deals.orgId, ctx.orgId))
+  const [companies, deals, payouts] = await Promise.all([
+    getSnapshot('companies'),
+    getSnapshot('deals'),
+    getSnapshot('payouts'),
+  ])
 
-  const dealsInProgress = deals.filter(dl => dl.stage === 'progress')
-  const dealsSum = deals.filter(dl => dl.stage !== 'lost').reduce((sum, dl) => sum + dl.sum, 0)
+  const clientsCount = companies.filter(
+    c => !c.isAgent && c.agentCompanyId === ctx.agentCompanyId,
+  ).length
+
+  const agentDeals = deals.filter(d => d.agentCompanyId === ctx.agentCompanyId)
+  const dealsInProgress = agentDeals.filter(d => d.stage === 'progress')
+  const dealsSum = agentDeals.filter(d => d.stage !== 'lost').reduce((s, d) => s + d.sum, 0)
 
   const dealsInWork = [...dealsInProgress]
     .sort((a, b) => b.sum - a.sum)
     .slice(0, 5)
-    .map(dl => ({ id: dl.id, title: dl.title, sum: dl.sum, currency: dl.currency, planClose: dl.planClose }))
+    .map(d => ({
+      id: d.id,
+      title: d.title,
+      sum: d.sum,
+      currency: d.currency,
+      planClose: null as string | null, // нет в снапшоте
+    }))
 
-  // Воронка вознаграждения — финансовый блок (ft-05/ft-01, П1): viewer её не видит.
-  // Сумма сделок (dealsSum) финансовым блоком не считается — как и в /api/deals.
+  // Воронка вознаграждения — финансовый блок: viewer/client её не видят (funnel=null →
+  // фронт показывает «нет доступа к финансам»). Для финанс-роли воронка есть ВСЕГДА —
+  // с нулями, если выплат ещё нет (это «нет начислений», а не «нет доступа»).
   let funnel: { expected: number; accrued: number; paid: number } | null = null
   if (canSeeFinance(ctx.role)) {
-    const accruals = await db.select().from(schema.accruals).where(eq(schema.accruals.orgId, ctx.orgId))
     funnel = { expected: 0, accrued: 0, paid: 0 }
-    for (const a of accruals) {
-      if (a.status === 'expected') funnel.expected += a.amount
-      else if (a.status === 'accrued' || a.status === 'confirmed') funnel.accrued += a.amount
-      else if (a.status === 'paid') funnel.paid += a.amount
+    for (const p of payouts.filter(p => p.agentCompanyId === ctx.agentCompanyId)) {
+      if (p.status === 'paid' || p.status === 'confirmed') funnel.paid += p.amount
+      else if (p.status === 'expected' || p.status === 'draft') funnel.expected += p.amount
+      else funnel.accrued += p.amount
     }
   }
 
   return {
-    clients: clientRows.length,
+    clients: clientsCount,
     activeDeals: dealsInProgress.length,
     dealsSum,
     funnel,

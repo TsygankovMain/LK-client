@@ -1,11 +1,11 @@
-import { eq } from 'drizzle-orm'
-import { db, schema } from '../../db/client'
+import { delSession } from '../../utils/store'
 import { hashToken } from '../../utils/session'
 
+// POST /api/auth/logout — drop the session from the store and clear the cookie.
 export default defineEventHandler(async (event) => {
   const cookieName = useRuntimeConfig().sessionCookie
   const token = getCookie(event, cookieName)
-  if (token) await db.delete(schema.sessions).where(eq(schema.sessions.tokenHash, hashToken(token)))
+  if (token) await delSession(hashToken(token))
   deleteCookie(event, cookieName, { path: '/', sameSite: 'lax', secure: !import.meta.dev })
   return { ok: true }
 })
