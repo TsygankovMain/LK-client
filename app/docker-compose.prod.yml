@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      NFR_VIBE_KEY: ${NFR_VIBE_KEY}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  data:
