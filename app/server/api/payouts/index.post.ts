@@ -1,16 +1,16 @@
 import { getSnapshot, putSnapshot } from '../../utils/store'
 import { requireAgentContext } from '../../utils/context'
-import { forbidden, badRequest } from '../../utils/errors'
+import { badRequest } from '../../utils/errors'
 import { createPayout, fetchPayouts, BitrixUnavailableError, type PayoutInput } from '../../utils/bitrix'
 
-// Создание выплаты (реестр СПА «Выплаты») — только владелец (owner).
+// Создание выплаты (реестр СПА «Выплаты») — доступ на уровне агентства: любой
+// сотрудник агентства (не client). requireAgentContext уже отсекает клиентов.
 // Тело: { period, dealIds?, amount?, base?, method? }. Новая выплата создаётся в
 // статусе 'draft' (Черновик); привязывается к организации-агенту текущего юзера.
 // Если amount не передан, но передан base — считаем amount = base × ставка агента.
 // После успешной записи обновляем снапшот выплат, чтобы список не ждал полного sync.
 export default defineEventHandler(async (event) => {
   const { ctx } = requireAgentContext(event)
-  if (ctx.role !== 'owner') throw forbidden()
 
   const body = (await readBody(event)) as {
     period?: string

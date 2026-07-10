@@ -1,9 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'cabinet' })
 
-// Владелец видит управляющие действия; остальные финансовые роли — только чтение.
-const { state } = useSession()
-const isOwner = computed(() => state.value?.context?.role === 'owner')
+// Доступ на уровне агентства: управляющие действия (создание/смена статуса)
+// доступны всем сотрудникам агентства — страница и так недостижима для client.
 
 // GET /api/payouts → { items:[{ id, number, period, status, amount, method, date, doc }] }
 // Финансовый блок: не-финансовая роль получает 403 → error.
@@ -96,7 +95,7 @@ async function submitCreate() {
         <div class="page-sub">Реестр выплат и их статусы</div>
       </div>
       <div class="top-spacer"></div>
-      <button v-if="isOwner && !noAccess" class="btn btn-primary" @click="openCreate">
+      <button v-if="!noAccess" class="btn btn-primary" @click="openCreate">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         Создать выплату
       </button>
@@ -119,7 +118,7 @@ async function submitCreate() {
               <th>Статус</th>
               <th>Дата</th>
               <th>Документ</th>
-              <th v-if="isOwner">Действия</th>
+              <th>Действия</th>
             </tr>
           </thead>
           <tbody>
@@ -130,7 +129,7 @@ async function submitCreate() {
               <td><span class="badge" :class="payoutBadge(p.status).cls">{{ payoutBadge(p.status).label }}</span></td>
               <td class="t-muted">{{ fmtDate(p.date) }}</td>
               <td class="t-muted">{{ p.doc || '—' }}</td>
-              <td v-if="isOwner" @click.stop>
+              <td @click.stop>
                 <div class="row-actions">
                   <button
                     v-if="NEXT_STATUS[p.status]"

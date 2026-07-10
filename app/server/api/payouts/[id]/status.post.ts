@@ -1,16 +1,16 @@
 import { putSnapshot } from '../../../utils/store'
 import { requireAgentContext } from '../../../utils/context'
-import { forbidden, badRequest } from '../../../utils/errors'
+import { badRequest } from '../../../utils/errors'
 import { updatePayout, fetchPayouts, BitrixUnavailableError } from '../../../utils/bitrix'
 
-// Смена статуса выплаты — только владелец (owner).
+// Смена статуса выплаты — доступ на уровне агентства: любой сотрудник агентства
+// (не client). requireAgentContext уже отсекает клиентов.
 // Тело: { status } — канонический код (draft | in_registry | sent | confirmed | cancelled).
 // После успешной записи обновляем снапшот выплат.
 const VALID_STATUSES = ['draft', 'in_registry', 'sent', 'confirmed', 'cancelled'] as const
 
 export default defineEventHandler(async (event) => {
-  const { ctx } = requireAgentContext(event)
-  if (ctx.role !== 'owner') throw forbidden()
+  requireAgentContext(event)
 
   const id = Number(getRouterParam(event, 'id'))
   if (!Number.isFinite(id)) throw badRequest('Некорректный id выплаты')
