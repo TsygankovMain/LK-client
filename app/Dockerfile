@@ -17,6 +17,8 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/.output ./.output
 COPY --from=build /app/server ./server
+# scripts/ — сид демо-снапшота, запускается разово через `compose run --rm app`.
+COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/package.json ./package.json
 EXPOSE 3000
 CMD ["node", ".output/server/index.mjs"]
