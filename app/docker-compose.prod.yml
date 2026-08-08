@@ -4,6 +4,9 @@ services:
     environment:
       NODE_ENV: production
       NFR_VIBE_KEY: ${NFR_VIBE_KEY}
+      # СПА «Выплаты»: без entityTypeId fetchPayouts() молча вернёт [] и раздел
+      # «Выплаты» окажется пустым — пробрасываем явно.
+      PAYOUTS_ENTITY_TYPE_ID: ${PAYOUTS_ENTITY_TYPE_ID}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
